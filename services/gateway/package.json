@@ -1,0 +1,23 @@
+{
+  "name": "@restaurante/gateway",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11 <12"
+  },
+  "dependencies": {
+    "@fastify/http-proxy": "11.7.1",
+    "@fastify/jwt": "10.2.9",
+    "@fastify/static": "11.0.0",
+    "bcrypt": "6.0.0",
+    "fastify": "5.12.8"
+  },
+  "devDependencies": {
+    "@types/bcrypt": "6.0.0",
+    "@types/node": "24.19.4",
+    "tsx": "4.23.15",
+    "typescript": "7.0.2"
+  }
+}

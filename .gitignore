@@ -1,0 +1,87 @@
+# Configuração privada; exemplos contêm apenas valores fictícios.
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+env.local
+env.*.local
+.secrets/
+secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+.kube/
+/k8s/secret.yaml
+/k8s/secret.yml
+/k8s/secrets.yaml
+/k8s/secrets.yml
+/k8s/*.secret.yaml
+/k8s/*.secret.yml
+/k8s/*.secrets.yaml
+/k8s/*.secrets.yml
+
+# Python / FastAPI
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pytype/
+.tox/
+.nox/
+*.egg-info/
+.coverage
+.coverage.*
+htmlcov/
+
+# Node.js / TypeScript / ferramentas de frontend
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/cache/
+.yarn/unplugged/
+.yarn/install-state.gz
+*.tsbuildinfo
+.vite/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+
+# Logs, temporários e dados locais de execução
+*.log
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+/tmp/
+/temp/
+/data/
+/volumes/
+/backups/
+
+# Configurações pessoais de agentes e materiais locais herdados do PI IV
+/.agents/
+/.claude/
+/.codex/
+/.gemini/
+/AGENTS.md
+/GEMINI.md
+/DESIGN.md
+
+# Editores e sistema operacional
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Manter versionáveis: docs/ (inclusive diagramas e cardapio.proto),
+# código, Dockerfiles, manifests públicos, scripts e lockfiles de dependências.
+# DESIGN.md de protótipos/features continua versionável (só o da raiz é local).

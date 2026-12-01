@@ -1,0 +1,164 @@
+# Implantação Kubernetes
+
+**Decisão confirmada:** Kubernetes. Minikube local é a proposta de ambiente; comandos abaixo são roteiro a executar quando o repositório e manifests existirem, não evidência de implantação. P3 coordena; cada integrante entrega as imagens/manifests de seus serviços.
+
+## 1. Organização proposta do repositório
+
+```text
+restaurante/
+├── frontend/                   # SPA única React/TypeScript/Vite
+│   ├── package.json, package-lock.json, components.json  # P3
+│   ├── vite.config.ts, tsconfig*.json, index.html         # P3
+│   ├── public/                 # P3: recursos públicos, sem segredos
+│   └── src/
+│       ├── main.tsx, App.tsx                 # P3: entrada enxuta
+│       ├── composition/                     # P3: integração, rotas e providers
+│       ├── features/                        # Código privado por funcionalidade
+│       │   ├── auth/, gerente/               # P3
+│       │   ├── garcom/                       # P1
+│       │   └── cozinha/                      # P2
+│       └── shared/                          # Código transversal
+│           ├── components/ui/, layouts/      # P3
+│           ├── contexts/AuthContext.tsx, routes/ProtectedRoute.tsx  # P3
+│           ├── lib/utils.ts, hooks/, styles/index.css  # P3
+│           ├── types/                        # P3, exceto alertas.ts (P2)
+│           └── services/
+│               ├── api.ts, auth.ts, config.ts # P3
+│               └── socket.ts                 # P2, consumido por P1
+├── services/
+│   ├── pedidos/                # P1
+│   ├── cozinha/                # P2
+│   ├── notificacoes/           # P2
+│   ├── cardapio/               # P3
+│   └── gateway/                # P3
+├── AGENTS.md
+├── docs/                       # inclui API/cardapio.proto (fonte única)
+├── .dockerignore                # excluir segredos, .git e caches; preservar frontend e proto
+├── k8s/                        # manifests reais a implementar
+│   ├── namespace.yaml
+│   ├── configmap.yaml
+│   ├── postgres.yaml
+│   ├── rabbitmq.yaml
+│   ├── pedidos.yaml
+│   ├── cozinha.yaml
+│   ├── notificacoes.yaml
+│   ├── cardapio.yaml
+│   └── gateway.yaml
+├── scripts/
+│   └── preparar-secrets.sh      # P3: script local a implementar, sem valores secretos
+└── README.md
+```
+
+Cada serviço tem Dockerfile, dependências fixadas, porta documentada e endpoints `/health` e `/ready`. Usar contexto de build na raiz, pois Pedidos/Cardápio precisam do proto e Gateway do frontend. Gerar stubs na imagem a partir de `docs/API/cardapio.proto`. Gateway inclui o build `frontend/dist` na imagem (ver §1.1), não executa Vite no cluster. Manifests de serviços têm Deployment + Service; PostgreSQL e RabbitMQ usam PVC e uma réplica. Todos os Deployments usam `strategy.type: Recreate` e uma réplica (sem pods concorrentes em rollout); Pedidos/Cozinha executam um único processo de aplicação (um worker), pois o laço de outbox usa lock local. Notificações também mantém um processo/sala em memória. Atualizações podem causar breve indisponibilidade, registrada em CT-13. ConfigMap sem segredo; Secret criado localmente, não commitado. Inicialização cria bancos lógicos/usuários e tabelas, seed reproduzível e idempotente; não apagar dados durante restart. P3 prepara o bootstrap dos três bancos e usuários; P1/P2/P3 mantêm schemas e seeds de seus próprios serviços. O script de bootstrap inicial do PostgreSQL não substitui migração em PVC já existente.
+
+### 1.1. Build e entrega da SPA (P3)
+
+O Dockerfile `services/gateway/Dockerfile` usa contexto raiz e múltiplos estágios: estágio Node compatível com o lockfile, copiar `frontend/package.json` e `frontend/package-lock.json`, executar `npm ci`, copiar código/configuração do frontend, executar `npm run typecheck` e `npm run build`; copiar `frontend/dist/` para diretório estático da imagem final do Gateway. Compilar também o Gateway TypeScript com suas dependências fixadas; imagem final executa o Gateway, não `vite dev`/`vite preview`. Usar a versão Node LTS acordada; não declarar um Dockerfile ou versão já testada neste documento. Incluir a dependência de serviço de estáticos Fastify compatível com sua versão. `.dockerignore` deve excluir node_modules, builds locais (incluindo frontend/dist), .git, caches e arquivos privados, mas incluir lockfiles, componentes gerados, fontes e proto. Não copiar `.env` com segredos nem injetar Secret em variáveis `VITE_*` (são públicas no bundle).
+
+Gateway serve `/assets/` e demais recursos reais do build; rotas conhecidas da SPA e navegação HTML do navegador recebem `index.html` por fallback, inclusive acesso direto a `/garcom`, `/cozinha`, `/gerente` e `/login`. Para rotas frontend desconhecidas, a SPA mostra não encontrado. Aplicar fallback somente a GET de navegação HTML fora dos prefixos reservados e de caminhos de arquivos/recursos; nunca responder HTML a `/api`, `/interno`, `/health`, `/ready`, `/config.json`, `/socket.io`, `/assets` ou recurso ausente. Preservar códigos/JSON da API e bloqueio de rota interna. Servir `index.html` e `/config.json` sem cache persistente; assets com hash podem ter cache. `/config.json` retorna apenas `socketUrl` de `SOCKET_PUBLIC_URL` e é servido pelo Gateway em runtime; não compilar URL interna nem credenciais. O cliente Socket.IO está incluído no bundle npm. Manter a origem pública REST `http://localhost:8080` e notificação `http://localhost:3001` (dois port-forwards existentes).
+
+Desenvolvimento: `cd frontend && npm ci && npm run typecheck && npm run build`; `npm run dev` é opcional para trabalhar UI local. Para chamadas REST em dev, configurar proxy Vite de `/api` e `/config.json` para Gateway local 8080, sem fallback da API. O servidor Socket.IO aceita a origem oficial `http://localhost:8080`; para exercitar alertas reais usar o build servido pelo Gateway, não o dev server Vite de outra origem. Não ampliar CORS do ambiente de entrega só para dev. Na demonstração oficial não depender do dev server, CDN ou mocks. Testar no cluster usando o build final; a imagem do Gateway deve ser reconstruída após alteração do frontend.
+
+## 2. Componentes e portas propostas
+
+| Service DNS | Porta(s) | Responsável |
+|---|---|---|
+| gateway | 8080 HTTP | P3 |
+| pedidos | 8000 HTTP | P1 |
+| cardapio | 8000 HTTP; 50051 gRPC | P3 |
+| cozinha | 8000 HTTP | P2 |
+| notificacoes | 3001 HTTP/Socket.IO | P2 |
+| postgres | 5432 | P3/P1 |
+| rabbitmq | 5672 AMQP | P3/P2 |
+
+Usar ClusterIP, endereços DNS no namespace, não `localhost` entre pods.
+
+### 2.1 Configuração de integração
+
+| Variável | Valor/formato | Consumidores |
+|---|---|---|
+| `PEDIDOS_URL` | `http://pedidos:8000` | Gateway |
+| `CARDAPIO_URL` | `http://cardapio:8000` | Gateway |
+| `COZINHA_URL` | `http://cozinha:8000` | Gateway, Pedidos |
+| `CARDAPIO_GRPC_TARGET` | `cardapio:50051` | Pedidos |
+| `DATABASE_URL` | DSN PostgreSQL com banco/usuário exclusivo (`pedidos`, `cardapio`, `cozinha`) | respectivo serviço de domínio |
+| `AMQP_URL` | DSN AMQP com credencial privada, host `rabbitmq:5672`, vhost padrão `/` codificado como `%2F` (ex.: `amqp://<usuario>:<senha-codificada>@rabbitmq:5672/%2F`) | Pedidos, Cozinha, Notificações |
+| `JWT_SECRET` | segredo aleatório compartilhado HS256 | Gateway, Pedidos, Cardápio, Cozinha, Notificações |
+| `INTERNAL_SERVICE_TOKEN` | segredo aleatório distinto do JWT | Pedidos, Cozinha |
+| `SOCKET_ALLOWED_ORIGIN` | `http://localhost:8080` | Notificações |
+| `SOCKET_PUBLIC_URL` | `http://localhost:3001` | Gateway injeta configuração pública na UI |
+| `AUTH_USERS_JSON` | array privado de `{id,login,senhaHash,role}`; hashes de senha (bcrypt) | Gateway |
+
+Usar ConfigMap para URLs/target/origem; Secret para DSNs, hashes e tokens. O browser não recebe DNS internos ou Secrets. Gateway serve configuração pública em `GET /config.json` (`{"socketUrl":"http://localhost:3001"}` no ambiente local); o cliente Socket.IO é empacotado pelo Vite, sem CDN. P3 documenta criação de Secrets sem valores reais no Git; cada serviço recebe somente as chaves de que precisa. Configuração de bootstrap do PostgreSQL/RabbitMQ (credenciais administrativas e de aplicação) também fica em Secret. Seed de demonstração: dois garçons, cozinha, gerente, três mesas e três produtos (dois disponíveis e um indisponível). IDs estáveis e inserção idempotente, sem alterar registros já existentes.
+
+### 2.2 Convenções de manifests e configuração privada
+
+Nomes dos objetos: Namespace `restaurante`; cada Deployment e Service usa exatamente o DNS da tabela (incluindo `postgres` e `rabbitmq`). Todo recurso namespaced declara `metadata.namespace: restaurante`; labels/selectors correspondem. Portas dos Services e targetPorts iguais às da tabela. PVCs `postgres-data` e `rabbitmq-data`, montados no diretório de dados definido pela imagem fixada; verificar StorageClass e persistência. Broker deve manter identidade de nó estável durante reinício do pod (hostname/nodename fixo, compatível com o volume existente). Usar usuário de aplicação próprio do RabbitMQ, não `guest` remoto.
+
+ConfigMap comum `restaurante-config`: chaves não sensíveis da tabela 2.1, exceto DSNs, tokens e credenciais. Secret local `restaurante-secrets`: chaves acordadas abaixo; injetar seletivamente por `secretKeyRef`, mapeando os nomes de chave ao nome de variável da seção 2.1. Não usar `envFrom` para todo o Secret em todos os serviços.
+
+| Chaves privadas | Destino |
+|---|---|
+| `PEDIDOS_DATABASE_URL`, `CARDAPIO_DATABASE_URL`, `COZINHA_DATABASE_URL` | Respectivos serviços como `DATABASE_URL` |
+| `JWT_SECRET`, `INTERNAL_SERVICE_TOKEN`, `AUTH_USERS_JSON`, `AMQP_URL` | Somente consumidores da tabela 2.1, com os mesmos nomes |
+| `POSTGRES_PASSWORD`, `PEDIDOS_DB_PASSWORD`, `CARDAPIO_DB_PASSWORD`, `COZINHA_DB_PASSWORD` | PostgreSQL e bootstrap inicial (usuários/bancos correspondentes); não distribuir senhas administrativas aos microsserviços |
+| `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS` | RabbitMQ; AMQP_URL deve corresponder a essas credenciais |
+
+P3 implementa `scripts/preparar-secrets.sh` ou equivalente documentado, que lê credenciais localmente (sem eco/log), gera JWT e token interno distintos, recebe os hashes bcrypt/IDs estáveis dos quatro usuários seed, monta DSNs com credenciais corretamente codificadas em URL e cria/aplica o Secret no namespace. Não gerar novas credenciais a cada execução se houver PVC existente: reutilizar a configuração privada ou fazer rotação explícita com atualização dos serviços/bancos. Arquivo privado local opcional deve estar no .gitignore e .dockerignore. Bootstrap SQL cria usuários não administrativos e bancos homônimos `pedidos`, `cardapio`, `cozinha`, com dono exclusivo; revogar CONNECT público nesses bancos e conceder apenas ao usuário correspondente (além da administração). Não depender de interpolação de senha em ConfigMap público. Cada serviço de domínio inicializa seu próprio schema e seeds idempotentemente, antes de ficar ready; alterações de schema em PVC existente exigem procedimento explícito não destrutivo. Fixar as versões das imagens e registrar os comandos realmente testados.
+
+### 2.3 Probes e recuperação
+
+`/health` retorna 200 com `{"status":"ok"}` se o processo responde; não verifica broker/banco. `/ready` retorna 200 com mesmo corpo quando o serviço está inicializado e pode aceitar consultas; 503 com `{"status":"not_ready"}` caso contrário. Pedidos/Cozinha exigem banco e schema prontos; Cardápio também exige servidor gRPC iniciado; Notificações exige consumidor conectado e Gateway configuração de auth carregada. Pedidos/Cozinha continuam disponíveis para consultas e respostas 503 de publicação pendente durante indisponibilidade de AMQP (não remover readiness só por broker indisponível). Gateway não depende de todos upstreams para ficar pronto; repassa 503 por rota afetada. Usar retry de conexão inicial, probes do PostgreSQL/RabbitMQ e logs. Readiness do PostgreSQL deve verificar conexão TCP ao servidor definitivo, após bootstrap (não apenas socket Unix do servidor temporário de inicialização); a disponibilidade de cada banco/schema é conferida pelo respectivo serviço de domínio. Readiness do RabbitMQ deve verificar que o nó aceita conexões AMQP. Não depender da ordem de inicialização do Kubernetes.
+
+## 3. Roteiro proposto de execução
+
+Pré-condições: Docker, kubectl, Minikube e manifests implementados; ajustar nomes e versões conforme repositório. Comandos ilustram sequência, ainda não testados.
+
+```bash
+minikube start
+kubectl apply -f k8s/namespace.yaml
+# Criar Secrets reais no namespace com o script privado, após implementado:
+# bash scripts/preparar-secrets.sh
+# Construir imagens com tags fixas e carregá-las no Minikube (por exemplo):
+# Executar a partir da raiz, após criar Dockerfiles reais.
+for svc in pedidos cozinha notificacoes cardapio gateway; do
+  docker build -f "services/$svc/Dockerfile" -t "restaurante-$svc:local" . || exit 1
+  minikube image load "restaurante-$svc:local" || exit 1
+done
+# Ao reconstruir, preferir uma nova tag, carregar no Minikube e atualizar a imagem do Deployment.
+# Manifests locais devem usar as tags carregadas e imagePullPolicy: IfNotPresent.
+# Se reutilizar :local, garantir atualização da imagem no Minikube e reinício do Deployment;
+# preferir nova tag para evitar executar imagem antiga.
+kubectl apply -f k8s/configmap.yaml
+kubectl apply -f k8s/postgres.yaml -f k8s/rabbitmq.yaml
+kubectl -n restaurante rollout status deployment/postgres
+kubectl -n restaurante rollout status deployment/rabbitmq
+kubectl apply -f k8s/pedidos.yaml -f k8s/cardapio.yaml -f k8s/cozinha.yaml
+kubectl apply -f k8s/notificacoes.yaml -f k8s/gateway.yaml
+kubectl -n restaurante get pods,svc,pvc
+kubectl -n restaurante rollout status deployment/gateway
+kubectl -n restaurante rollout status deployment/pedidos
+kubectl -n restaurante rollout status deployment/cardapio
+kubectl -n restaurante rollout status deployment/cozinha
+kubectl -n restaurante rollout status deployment/notificacoes
+```
+
+Em dois terminais:
+
+```bash
+kubectl -n restaurante port-forward svc/gateway 8080:8080
+kubectl -n restaurante port-forward svc/notificacoes 3001:3001
+```
+
+Abrir `http://localhost:8080` (SPA servida pelo Gateway; não iniciar Vite para a demonstração). Conferir acesso direto e reload das rotas por perfil, JSON de `/config.json` e ausência de fallback HTML em erros de API. Não expor banco ou broker publicamente. Registrar comandos realmente utilizados, versões e eventuais ajustes. A aplicação deve rodar no cluster, não em Docker Compose paralelo para obter o bônus. Usar navegador no mesmo computador para esta demonstração local; para celular físico, documentar exposição autorizada e ajustar origens (não necessário para avaliar layout responsivo).
+
+## 4. Evidências a coletar
+
+- `kubectl -n restaurante get pods,svc,pvc` e `kubectl ... rollout status`; todos os componentes prontos.
+- Logs correlacionados do pedido, gRPC, AMQP e alerta; não incluir tokens/senhas.
+- Telas de garçom/cozinha/gerente e teste de nova rodada; CT-13 e CT-15.
+- Reiniciar pod controladamente, verificar persistência, readiness e retomada. Uma réplica não prova disponibilidade contínua.
+
+## 5. Limites e diagnóstico
+
+`kubectl describe pod`, `kubectl logs deployment/<serviço>` e `kubectl get events` ajudam a diagnosticar imagens, DNS, Secrets, readiness, PVCs e falhas de conexão. Não excluir PVC para resolver problema sem avaliar perda de dados. Sem Ingress, HPA, Helm, service mesh, cluster cloud ou HA obrigatórios. Implantação local é suficiente se efetivamente demonstrada.

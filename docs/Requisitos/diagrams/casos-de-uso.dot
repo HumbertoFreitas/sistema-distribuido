@@ -1,0 +1,28 @@
+digraph G { graph [rankdir=LR,bgcolor="white",fontname="DejaVu Sans",label="Casos de uso — Sistema de Restaurante",labelloc=t,pad=.2]; node [fontname="DejaVu Sans",fontsize=11]; edge [arrowhead=none,color="#596b7b"]; g[label="Garçom",shape=box,style=filled,fillcolor="#edf3f8"]; c[label="Cozinha",shape=box,style=filled,fillcolor="#edf3f8"]; m[label="Gerente",shape=box,style=filled,fillcolor="#edf3f8"]; subgraph cluster_s {label="Sistema";style=rounded; color="#8495a6"; node[shape=ellipse,style=filled,fillcolor="#f5f7fa"];
+u01[label="UC-01 Autenticar funcionário"];
+u02[label="UC-02 Abrir e consultar comanda"];
+u03[label="UC-03 Gerenciar itens"];
+u04[label="UC-04 Confirmar lote para cozinha"];
+u05[label="UC-05 Preparar lote"];
+u06[label="UC-06 Receber aviso"];
+u07[label="UC-07 Entregar e encerrar"];
+u08[label="UC-08 Adicionar nova rodada"];
+u09[label="UC-09 Manter cardápio"];
+u10[label="UC-10 Manter mesas"];
+u11[label="UC-11 Consultar resumo"];
+}
+g->u01;
+c->u01;
+m->u01;
+g->u02;
+g->u03;
+g->u04;
+c->u05;
+g->u06;
+g->u07;
+m->u07 [label="somente encerrar",fontsize=9];
+g->u08;
+m->u09;
+m->u10;
+m->u11;
+}

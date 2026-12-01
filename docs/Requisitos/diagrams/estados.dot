@@ -1,0 +1,16 @@
+digraph G {
+ graph [rankdir=TB,bgcolor="white",fontname="DejaVu Sans",label="Estados da comanda e de cada lote — ciclos distintos",labelloc=t,pad=.25,compound=true];
+ node [shape=box,style="rounded,filled",fillcolor="#e9f0f7",fontname="DejaVu Sans",fontsize=10]; edge [fontname="DejaVu Sans",fontsize=9];
+ subgraph cluster_comanda {label="Comanda (atendimento) — Pedidos"; color="#7f98b1"; style=rounded;
+  inicio [shape=point,label=""]; aberta[label="Aberta\nEstado agregado calculado (RN08)"]; fechada[label="Finalizada",shape=doubleoctagon];
+  inicio->aberta[label="abrir mesa livre"]; aberta->aberta[label="incluir novos itens / confirmar novo lote / entregar"];
+  aberta->fechada[label="encerrar: sem rascunho ativo, todos os lotes ativos entregues,\nsem publicação inicial pendente (inclusive comanda vazia)"];
+ }
+ subgraph cluster_lote {label="Cada lote de preparo — versão própria"; color="#7f98b1";style=rounded;
+  i [shape=point,label=""]; aguarda[label="Aguardando preparação"]; preparo[label="Em preparação"]; pronto[label="Pronto"]; entregue[label="Entregue",shape=doubleoctagon]; cancelado[label="Cancelado",shape=doubleoctagon,fillcolor="#f3f4f5"];
+  i->aguarda[label="confirmar itens novos"]; aguarda->preparo[label="iniciar (Cozinha)"]; preparo->pronto[label="finalizar (Cozinha)"]; pronto->entregue[label="entregar (Pedidos)"]; aguarda->aguarda[label="retirada parcial"]; aguarda->cancelado[label="retirar todos"];
+  {rank=same;preparo;cancelado}
+ }
+ resumo [shape=note,fillcolor="#f5f5f5",label="Estado agregado da comanda (prioridade):\nfinalizado > em preparação > aguardando > pronto > criado\n(se rascunho ativo ou nenhum lote ativo) > entregue.\nNovo lote não altera a máquina de lote anterior."];
+ fechada->i [style=invis]; entregue->resumo[style=invis];
+}

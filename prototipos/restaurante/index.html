@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#7b3e62">
+  <title>Sabor & Arte — protótipo de telas</title>
+  <link rel="stylesheet" href="assets/base.css">
+  <style>
+
+    *{box-sizing:border-box}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--sans)}
+
+    button,input,select{font:inherit}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+
+    button,a{touch-action:manipulation}
+a{color:inherit;text-underline-offset:4px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+    ::selection{background:var(--selection);color:var(--ink)}
+input{caret-color:var(--accent)}
+[hidden]{display:none!important}
+
+    h1,h2,h3,p{margin:0}
+h1{font-size:29px;line-height:1.2;letter-spacing:-.035em;font-weight:650}
+h2{font-size:19px;letter-spacing:-.02em;font-weight:650}
+h3{font-size:15px;font-weight:650}
+small,.small{font-size:12px}
+.muted{color:var(--muted)}
+.number{font-variant-numeric:tabular-nums}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+
+    .skip{position:fixed;top:-80px;left:16px;z-index:20;background:var(--ink);color:white;padding:12px}
+.skip:focus{top:8px}
+
+    .lab{background:var(--toolbar);color:var(--toolbar-text);min-height:42px;padding:5px 24px;display:flex;align-items:center;gap:22px;font-size:12px}
+
+    .lab-label{white-space:nowrap;display:flex;gap:8px;align-items:center}
+.lab-label span{color:var(--toolbar-muted)}
+.lab-nav{display:flex;align-items:center;gap:3px}
+.lab-nav a{padding:5px 12px;text-decoration:none;border-radius:6px;color:var(--toolbar-link);white-space:nowrap}
+.lab-nav a[aria-current=page]{background:var(--toolbar-active);color:white}
+.lab-tools{display:flex;gap:9px;align-items:center;margin-left:auto}
+.lab select{max-width:155px;padding:4px;border:1px solid var(--toolbar-border);background:var(--toolbar);color:var(--toolbar-text);border-radius:5px;font-size:12px}
+.lab button{background:none;border:0;color:var(--toolbar-text);display:flex;align-items:center;padding:5px}
+
+    .topbar{height:78px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-symbol{height:34px;width:34px;color:var(--accent)}
+.wordmark{font:25px var(--serif);letter-spacing:-1px}
+.wordmark em{color:var(--accent);font-style:normal}
+.top-right{display:flex;align-items:center;gap:24px}
+.service-name{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block}
+.identity{display:flex;gap:9px;align-items:center}
+.identity strong{display:block;font-size:13px;font-weight:600}
+.identity span.muted{display:block;font-size:11px}
+.logout{display:grid;place-items:center;width:35px;height:35px;border:0;background:none;color:var(--muted);border-radius:7px}
+.logout:hover{background:var(--soft)}
+
+    main{max-width:1440px;margin:auto;padding:30px 32px 50px}
+.page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:25px}
+.page-heading p{color:var(--muted);margin-top:7px}
+.page-actions{display:flex;align-items:center;gap:12px}
+
+    .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius)}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.panel-body{padding:20px 22px}
+
+    .waiter-layout{display:grid;grid-template-columns:minmax(290px,.85fr) minmax(440px,1.4fr);gap:24px;align-items:start}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.section-heading h2{font-size:16px}
+.table-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.table-tile{text-align:left;min-height:130px;background:var(--surface);border:1px solid var(--line);padding:14px;border-radius:12px;position:relative;color:var(--ink)}
+.table-tile:hover:not(:disabled){border-color:var(--hover-border)}
+.table-tile.selected{border:2px solid var(--accent);padding:13px;background:var(--selected-surface)}
+.table-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.table-num{font-size:26px;font-weight:550;letter-spacing:-1px}
+.table-tile .label{font-size:11px;display:block;color:var(--muted);margin-top:7px}
+.table-tile .badge{font-size:10px;padding:2px 5px}
+.table-tile.unavailable{background:var(--soft);color:var(--muted);opacity:1}
+.selected-check{color:var(--accent)}
+.table-tile .free-icon{color:var(--quiet-ink)}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:11px;margin:16px 0 26px}
+.legend span{display:flex;gap:6px;align-items:center}
+.legend i{height:7px;width:7px;border-radius:50%;background:var(--green)}
+.legend .busy{background:var(--accent)}
+.legend .other{background:var(--disabled-ink)}
+.shift-note{border-top:1px solid var(--line);padding-top:20px;color:var(--muted);font-size:12px;max-width:43ch}
+.shift-note strong{display:block;color:var(--ink);margin-bottom:5px;font-size:13px}
+.order-title{display:flex;gap:12px;align-items:center}
+.table-mark{display:grid;place-items:center;width:43px;height:43px;border-radius:9px;background:var(--accent-soft);font-size:20px;color:var(--accent);font-weight:600}
+.order-title p{font-size:12px;color:var(--muted);margin-top:3px}
+.order-title h2{font-size:19px}
+.order-head-right{font-size:12px;color:var(--muted);text-align:right}
+.ready-notice{display:flex;gap:10px;padding:13px 17px;margin:18px 22px 0;background:var(--green-soft);border-radius:8px;font-size:12px;color:var(--green)}
+.ready-notice strong{font-size:13px;display:block}
+.ready-notice p{margin-top:2px}
+.round{padding:20px 22px;border-bottom:1px solid var(--line)}
+.round-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:8px}
+.round-title h3{font-size:13px}
+.round-title .muted{font-size:11px}
+.item-line{display:flex;gap:10px;align-items:center;margin-top:11px}
+.qty-label{font-size:11px;padding:3px 6px;background:var(--soft);border-radius:4px;font-variant-numeric:tabular-nums}
+.item-name{font-size:13px;flex:1;min-width:0}
+.item-name small{display:block;color:var(--muted)}
+.item-price{font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.remove-item{background:transparent;border:0;display:grid;place-items:center;color:var(--muted);width:30px;height:32px}
+.remove-item:hover{color:var(--red)}
+.round-footer{margin-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted)}
+.draft{background:var(--draft-surface)}
+.draft .text-btn{font-size:13px}
+.empty-draft{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--muted);font-size:12px}
+.order-bottom{padding:19px 22px}
+.total-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.total-row span{font-size:13px}
+.total-row strong{font-size:24px;letter-spacing:-.5px;font-weight:600}
+.bottom-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.bottom-actions p{font-size:11px;color:var(--muted);max-width:29ch}
+.open-table{padding:60px 28px;text-align:center}
+.open-table .large-icon{width:44px;height:44px;margin-bottom:18px;color:var(--green)}
+.open-table h2{font-size:24px}
+.open-table p{margin:10px auto 24px;max-width:36ch;color:var(--muted)}
+
+    .board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.lane{min-width:0}
+.lane-title{display:flex;align-items:center;gap:9px;margin-bottom:16px;font-size:14px}
+.lane-title span{min-width:23px;height:23px;border-radius:6px;background:var(--inset);display:grid;place-items:center;font-size:11px}
+.lane-title .lane-dot{width:7px;height:7px;border-radius:50%;display:block;margin-right:2px;min-width:7px;background:var(--amber)}
+.lane.preparing .lane-dot{background:var(--accent)}
+.lane.done .lane-dot{background:var(--green)}
+.ticket{padding:19px 20px;margin-bottom:14px}
+.ticket-head{display:flex;justify-content:space-between;align-items:start;gap:10px;padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.ticket-head h3{font-size:21px;letter-spacing:-.5px}
+.ticket-head p{font-size:11px;color:var(--muted);margin-top:3px}
+.elapsed{font-size:11px;display:flex;align-items:center;gap:5px;color:var(--muted)}
+.ticket .item-line{align-items:start;margin-top:14px}
+.ticket-foot{border-top:1px dashed var(--line);margin-top:18px;padding-top:15px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ticket-foot .btn{width:100%}
+.ready-label{color:var(--green);display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:8px;font-size:12px}
+.board-note{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-top:24px}
+.lane-empty{border:1px dashed var(--border-medium);border-radius:12px;padding:32px 20px;color:var(--muted);font-size:12px;text-align:center}
+
+    .manager-nav{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:0 0 22px}
+.manager-nav button{background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);padding:0 0 12px;font-size:13px;font-weight:600}
+.manager-nav button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.summary{display:flex;align-items:center;gap:38px;padding:1px 0 22px}
+.summary div{display:flex;gap:8px;align-items:baseline}
+.summary strong{font-size:21px;font-weight:600;letter-spacing:-.5px}
+.summary span{color:var(--muted);font-size:12px}
+.table-toolbar{padding:16px 20px;display:flex;align-items:center;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line)}
+.data-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;font-weight:500;color:var(--muted);background:var(--table-head);padding:12px 20px;white-space:nowrap}
+td{padding:16px 20px;border-top:1px solid var(--line)}
+td strong{font-weight:600}
+td .muted{font-size:11px;display:block;margin-top:3px}
+td.align-right,th.align-right{text-align:right}
+td .btn{min-height:34px;font-size:12px;padding:6px 10px}
+.row-actions{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.table-footer{padding:13px 20px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.table-note{margin-top:13px;font-size:12px;color:var(--muted)}
+.empty-view{text-align:center;padding:70px 22px}
+.empty-view .icon{width:39px;height:39px;color:var(--quiet-icon);margin-bottom:14px}
+.empty-view h2{margin-bottom:8px}
+.empty-view p{color:var(--muted);max-width:44ch;margin:auto;font-size:13px}
+.loading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.skeleton{height:230px;background:var(--skeleton);border-radius:12px}
+.loading-label{color:var(--muted);margin-bottom:20px}
+
+    .login{min-height:calc(100svh - 42px);display:grid;grid-template-columns:1fr 1fr}
+.login-story{background:var(--hero-bg);padding:8vh 8vw;display:flex;flex-direction:column;justify-content:center}
+.login-story .brand{margin-bottom:70px}
+.login-story h1{font:clamp(42px,4.1vw,66px)/1.08 var(--serif);letter-spacing:-2px;max-width:10ch}
+.login-story h1 em{font-style:italic;color:var(--accent)}
+.login-story>p{margin-top:24px;max-width:35ch;font-size:15px;color:var(--hero-ink);line-height:1.7}
+.story-divider{width:42px;height:2px;background:var(--hero-line);margin:40px 0 18px}
+.login-story small{color:var(--hero-muted)}
+.login-form-side{padding:48px;display:flex;align-items:center;justify-content:center;background:var(--surface)}
+.login-card{max-width:350px;width:100%}
+.login-card h2{font-size:28px;margin-bottom:7px;letter-spacing:-.6px}
+.login-card>p{color:var(--muted);margin-bottom:26px}
+.login-card .primary{width:100%;margin-top:7px}
+.login-note{padding-top:24px;margin-top:28px;border-top:1px solid var(--line);font-size:11px;color:var(--muted)}
+.login-error{font-size:12px;color:var(--red);margin-bottom:16px}
+.menu-search{display:flex;gap:10px;align-items:center;margin-bottom:15px}
+.menu-search .search{max-width:none}
+.menu-products{margin-top:8px}
+.product{padding:15px 0;border-top:1px solid var(--line);display:flex;gap:16px;align-items:center}
+.product-details{flex:1;min-width:0}
+.product-details strong{font-weight:600;font-size:13px}
+.product-details p{font-size:11px;color:var(--muted);margin:3px 0}
+.product-details .number{font-size:12px;color:var(--accent);font-weight:600}
+.product .btn{min-width:39px;width:39px;padding:8px}
+.menu-counter{font-size:12px;align-self:center;margin-right:auto;color:var(--muted)}
+.confirm-summary{background:var(--soft);padding:15px;border-radius:8px;display:flex;justify-content:space-between;margin:15px 0}
+.detail-lot{margin-bottom:18px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.feedback-message{color:var(--red);font-size:12px;margin-top:12px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--surface);padding:13px 18px;border-radius:8px;max-width:calc(100% - 30px);font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 6px 25px #00000020}
+.toast button{border:0;color:var(--surface);background:none;display:grid;place-items:center}
+.prototype-footer{color:var(--muted);font-size:11px;text-align:center;padding:16px 20px 24px}
+
+    @media(min-width:1500px){.waiter-layout{grid-template-columns:430px 1fr;gap:30px}}
+
+    @media(max-width:1050px){main{padding:25px 22px}.topbar{padding:0 22px}.waiter-layout{grid-template-columns:290px minmax(0,1fr);gap:18px}.table-grid{gap:9px}.table-tile{padding:10px;min-height:120px}.table-tile.selected{padding:9px}.board{gap:14px}.ticket{padding:15px}.lab{gap:12px;padding-inline:16px}.lab-label span{display:none}.lab-nav a{padding:5px 8px}.top-right{gap:15px}.login-story{padding:6vw}.summary{gap:24px}.summary strong{font-size:18px}}
+
+    @media(max-width:760px){.lab{padding:7px 12px;flex-wrap:wrap;gap:7px 12px}.lab-label{font-size:11px}.lab-nav{margin-left:auto}.lab-nav a{padding:5px 7px;font-size:11px}.lab-tools{width:100%;border-top:1px solid var(--toolbar-active);padding-top:6px;justify-content:space-between}.lab-tools select{max-width:190px}.lab-tools label{display:flex;align-items:center;gap:8px}.topbar{height:66px;padding:0 18px}.wordmark{font-size:22px}.brand-symbol{width:29px;height:29px}.service-name{display:none}.top-right{gap:7px}.identity strong{font-size:12px}.identity .avatar{height:30px;width:30px}.identity span.muted{font-size:10px}.logout{width:30px}.page-heading{align-items:start;margin-bottom:20px;gap:10px}.page-heading h1{font-size:25px}.page-heading p{font-size:12px;max-width:35ch}.page-actions .updated{display:none}.page-actions>.btn{font-size:12px;padding:8px 10px;min-height:38px}.page-actions>.btn .icon{width:15px}main{padding:22px 16px 28px}.waiter-layout{display:block}.table-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.table-tile{min-height:110px}.table-num{font-size:24px}.table-top{margin-bottom:9px}.table-tile .label{font-size:10px}.shift-note{display:none}.legend{margin:13px 0 23px}.section-heading{margin-bottom:12px}.order-panel{margin-top:5px}.panel-head,.panel-body,.round,.order-bottom{padding:18px}.ready-notice{margin:16px 18px 0}.order-head-right{font-size:10px}.order-title h2{font-size:18px}.order-title p{font-size:11px}.table-mark{width:38px;height:38px}.bottom-actions{align-items:start}.bottom-actions p{max-width:24ch}.board{grid-template-columns:1fr;gap:23px}.lane-title{margin-bottom:11px}.ticket{padding:18px}.ticket-foot .btn{min-height:44px}.lane-empty{padding:20px}.board-note{font-size:11px}.manager-nav{gap:23px}.summary{gap:19px;flex-wrap:wrap;padding-bottom:20px}.summary div{display:block}.summary span{display:block;font-size:10px}.summary strong{font-size:19px}.table-toolbar{padding:13px}.table-toolbar .search{min-width:0}.table-toolbar .btn{font-size:11px;padding:9px}.table-toolbar .btn .icon{display:none}th,td{padding:13px 14px;font-size:12px}.row-actions{gap:8px}.data-scroll table{min-width:540px}.login{grid-template-columns:1fr;min-height:calc(100svh - 80px)}.login-story{padding:27px 24px 30px}.login-story .brand{margin-bottom:28px}.login-story h1{font-size:38px;max-width:16ch;letter-spacing:-1px}.login-story>p{margin-top:12px;max-width:36ch;font-size:13px}.story-divider,.login-story>small{display:none}.login-form-side{padding:30px 24px 40px}.login-card{max-width:none}.login-card h2{font-size:25px}.login-card>p{font-size:13px;margin-bottom:22px}.login-note{margin-top:22px}.dialog-head{padding:18px}.dialog-body{padding:18px}.dialog-footer{padding:14px 18px}.menu-search{flex-wrap:wrap}.segmented button{min-height:35px}.prototype-footer{font-size:10px}.loading-grid{grid-template-columns:1fr}.skeleton{height:150px}}
+
+    @media(max-width:760px){.btn,.page-actions>.btn{min-height:44px}.text-btn,.remove-item,.logout{min-height:44px}.remove-item,.logout{min-width:44px}.product .btn{min-width:44px}.dialog-close{min-height:44px;min-width:44px}.switch{min-height:28px;min-width:44px}}
+
+    @media(max-width:380px){.identity>div{display:none}}
+
+    @media(prefers-reduced-motion:no-preference){.toast{animation:notice-in .16s ease-out}@keyframes notice-in{from{opacity:.4;translate:0 5px}to{opacity:1;translate:0 0}}}
+
+    @media(forced-colors:active){:root{--canvas:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--line:CanvasText;--soft:Canvas;--accent:LinkText;--accent-hover:LinkText;--accent-soft:Canvas;--green:LinkText;--green-soft:Canvas;--amber:CanvasText;--amber-soft:Canvas;--red:CanvasText;--red-soft:Canvas}.table-tile.selected{outline:2px solid Highlight}.btn,.input,.dialog-close{border:1px solid ButtonText}.switch{border:1px solid ButtonText}.switch[aria-checked=true]{outline:2px solid Highlight}}
+
+    .item-name{font-size:14px}
+.item-price{font-size:13px}
+.round-title h3{font-size:14px}
+.round-footer{font-size:12px}
+.qty-label{font-size:12px}
+.table-tile .badge{font-size:11px}
+.table-tile .label{font-size:12px}
+.table-footer,.prototype-footer{font-size:12px}
+.ticket-head p{font-size:12px}
+.order-title p{font-size:13px}
+.bottom-actions p{font-size:12px;max-width:31ch}
+
+    .lab :is(button,a,select):focus-visible{outline-color:var(--toolbar-text)}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @media(max-width:1050px){}
+
+    @media(max-width:760px){.lab-tools{display:grid;grid-template-columns:minmax(0,1fr) auto 40px;gap:8px}.lab-tools label{min-width:0}.lab-tools select{min-width:0;width:100%;max-width:none}.lab-tools>label>span{display:none}.lab #reset{justify-content:center}.text-btn{min-height:44px}.table-tile .label{font-size:11px}.table-tile .badge{font-size:10px}.table-top{margin-bottom:7px}.round-title h3{font-size:13px}.order-title p{font-size:12px}.bottom-actions{flex-wrap:wrap}.bottom-actions p{flex:1;min-width:150px}.order-title{gap:9px}.page-heading h1{font-size:24px}}
+
+    @media(forced-colors:active){:root{--canvas:Canvas;--surface:Canvas;--ink:CanvasText;--muted:CanvasText;--line:CanvasText;--soft:Canvas;--accent:LinkText;--accent-hover:LinkText;--accent-soft:Canvas;--control-border:ButtonText;--selected-surface:Canvas;--draft-surface:Canvas;--hero-bg:Canvas;--hero-ink:CanvasText;--hero-muted:CanvasText;--placeholder:GrayText;--prep-ink:CanvasText;--prep-soft:Canvas}.switch:before{background:ButtonText}.switch[aria-checked=true]:before{background:Highlight}.switch span{background:Canvas}}
+
+
+.lab-help{margin-left:8px;font-size:12px;white-space:nowrap;color:var(--toolbar-link)}.login-card .input{min-height:48px}.login-card .primary{min-height:48px}.product-quantity{width:65px;min-height:44px;padding:8px;text-align:center}.product-add{display:flex;align-items:center;gap:8px}.product .btn{min-height:44px;min-width:44px}.category-description{display:none}
+@media(max-width:760px){.lab{gap:8px}.lab-label span{display:none}.lab-help{margin-left:auto;font-size:11px}.login{display:flex;flex-direction:column}.login-story{padding:20px 24px}.login-story .brand{margin-bottom:0}.login-story h1,.login-story>p{display:none}.login-form-side{align-items:flex-start;padding-top:28px;flex:1}.login-card{max-width:390px}.login-card h2{font-size:27px}.product-quantity{width:57px}.product{gap:8px}.product-details strong{font-size:14px}.lab-tools{margin-top:3px}}
+
+    .lab-tools{gap:12px}.lab-help{margin:0}.lab-nav a:focus-visible,.lab-help:focus-visible{outline:2px solid var(--toolbar-text);outline-offset:2px}
+    .login-story .brand{margin-bottom:25px}.login-story h1{font-size:44px;max-width:17ch;line-height:1.12}.login-food{width:100%;max-width:410px;height:205px;object-fit:cover;border-radius:12px;display:block;margin-top:28px}.login-story .story-divider,.login-story>small{display:none}
+    .menu-food{width:100%;height:110px;object-fit:cover;border-radius:8px;display:block;margin-bottom:18px;object-position:center 55%}.product-photo{width:64px;height:64px;object-fit:cover;border-radius:8px;flex-shrink:0}.photo-note{font-size:11px;color:var(--muted);margin-top:14px}
+    @media(max-width:760px){.lab-nav{margin-left:auto}.lab-nav a{padding:5px 6px;font-size:11px}.lab-tools{grid-template-columns:minmax(0,1fr) auto 40px}.lab-tools .lab-help{margin:0;font-size:11px}.login-story .login-food{display:none}.product-photo{width:48px;height:48px}.menu-food{height:90px}.product-quantity{width:52px}.product-add{gap:5px}}
+  </style>
+</head>
+<body>
+  <!-- Pergunta do protótipo: os três perfis conseguem operar comandas, preparo e cadastros com clareza em desktop e celular? -->
+  <a class="skip" href="#conteudo">Ir ao conteúdo</a>
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+      <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="m3 3 18 18M9 5.5A12 12 0 0 1 12 5c7 0 10 7 10 7a17 17 0 0 1-3 4M6 7c-3 2-4 5-4 5s3 7 10 7a12 12 0 0 0 5-1M10 10a3 3 0 0 0 4 4"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5.5 8a7 7 0 0 1 12-3L20 8M4 16l2.5 3a7 7 0 0 0 12-3"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0v6l2 3H4l2-3V8m4 12h4"/></symbol>
+      <symbol id="i-exit" viewBox="0 0 24 24"><path d="M10 4H5v16h5m4-13 5 5-5 5m-4-5h9"/></symbol>
+      <symbol id="i-table" viewBox="0 0 24 24"><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M9 3v3m6-3v3M9 18v3m6-3v3M2 10h3m14 0h3"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m15 4 5 5M4 20l5-1L21 7l-5-5L4 14z"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v.5"/></symbol>
+      <symbol id="i-restaurant" viewBox="0 0 36 36"><circle cx="19" cy="18" r="8"/><circle cx="19" cy="18" r="5"/><path d="M2 5v6a3 3 0 0 0 6 0V5M5 5v25M31 5v26m0-26c-5 4-5 10 0 13"/></symbol>
+    </defs>
+  </svg>
+  <div class="lab" aria-label="Controles do protótipo">
+    <div class="lab-label"><strong>Protótipo</strong><span>Dados ilustrativos</span></div>
+    <nav class="lab-nav" aria-label="Telas do protótipo"><a href="#login" data-route="login">Login</a><a href="#garcom" data-route="garcom">Garçom</a><a href="#cozinha" data-route="cozinha">Cozinha</a><a href="#gerente" data-route="gerente">Gerente</a></nav>
+    <div class="lab-tools"><label for="scenario"><span>Cenário</span> <select id="scenario" aria-label="Cenário do protótipo"><option value="normal">Fluxo normal</option><option value="loading">Carregamento</option><option value="empty">Sem registros</option><option value="error">Falha na consulta</option><option value="pending">Envio pendente</option></select></label><a class="lab-help" href="README.md" target="_blank" rel="noopener">Guia</a><button type="button" id="reset" title="Restaurar dados do protótipo" aria-label="Restaurar dados do protótipo"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg></button></div>
+  </div>
+  <div id="screen"></div>
+  <dialog id="menu-dialog" aria-labelledby="menu-title">
+    <div class="dialog-head"><div><h1 id="menu-title">Adicionar itens</h1><p class="muted small" id="menu-context"></p></div><form method="dialog"><button class="dialog-close" aria-label="Fechar cardápio"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div>
+    <div class="dialog-body"><img class="menu-food" src="assets/imagens/prato-grelhado.jpg" alt="Grelhados e acompanhamentos, fotografia ilustrativa" width="1100" height="734" loading="lazy" fetchpriority="low"><div class="menu-search"><label class="search"><span class="sr-only">Buscar no cardápio</span><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><input type="search" class="input" id="menu-search" placeholder="Buscar um prato ou bebida" autofocus></label></div><div class="menu-products" id="menu-products"></div><p class="photo-note">Imagens ilustrativas de apresentação dos pratos.</p></div>
+    <form method="dialog" class="dialog-footer"><span id="menu-counter" class="menu-counter" aria-live="polite"></span><button class="btn primary">Ver comanda <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></form>
+  </dialog>
+  <dialog id="action-dialog" aria-labelledby="action-title"><div class="dialog-head"><h1 id="action-title"></h1><form method="dialog"><button class="dialog-close" aria-label="Fechar janela"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form></div><div id="action-body" class="dialog-body"></div><div id="action-footer" class="dialog-footer"></div></dialog>
+  <div id="toast" class="toast" role="status" hidden><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span></span><button type="button" aria-label="Dispensar aviso"><svg class="icon small-icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+  <script>
+    'use strict';
+    const $ = s => document.querySelector(s);
+    const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const icon = (name, extra='') => `<svg class="icon ${extra}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+    const money = value => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(value / 100);
+    const initial = () => ({
+      products:[{id:1,name:'Frango grelhado',description:'Arroz, feijão e salada da casa',price:3200,category:'Pratos',active:true,available:true},{id:2,name:'Baião de dois',description:'Com queijo coalho e carne de sol',price:3800,category:'Pratos',active:true,available:true},{id:3,name:'Filé ao molho',description:'Arroz e batatas douradas',price:4600,category:'Pratos',active:true,available:true},{id:4,name:'Salada da casa',description:'Folhas, tomate e legumes da estação',price:2400,category:'Pratos',active:true,available:true},{id:5,name:'Suco de maracujá',description:'Copo de 300 ml',price:900,category:'Bebidas',active:true,available:true},{id:6,name:'Água mineral',description:'Garrafa de 500 ml',price:500,category:'Bebidas',active:true,available:true},{id:7,name:'Pudim da casa',description:'Fatia com calda de caramelo',price:1200,category:'Sobremesas',active:true,available:true},{id:8,name:'Suco de laranja',description:'Copo de 300 ml',price:1000,category:'Bebidas',active:true,available:false}],
+      tables:[{id:1,numero:1,active:true},{id:2,numero:2,active:true},{id:3,numero:3,active:true},{id:4,numero:4,active:true},{id:5,numero:5,active:true},{id:6,numero:6,active:true}],
+      orders:[{id:1,table:1,numero:1,owner:'Ana Lima',time:'12:28',closed:false,draft:[],lots:[{id:1,status:'aguardando_preparacao',time:'12:30',items:[{id:101,name:'Baião de dois',q:2,price:3800},{id:102,name:'Água mineral',q:2,price:500}]}]},{id:2,table:3,numero:3,owner:'Ana Lima',time:'12:18',closed:false,draft:[],lots:[{id:2,status:'em_preparacao',time:'12:24',items:[{id:201,name:'Frango grelhado',q:2,price:3200}]},{id:3,status:'pronto',time:'12:36',items:[{id:202,name:'Suco de maracujá',q:2,price:900}]}]},{id:3,table:5,numero:5,owner:'Bruno Alves',time:'12:32',closed:false,draft:[],lots:[{id:4,status:'aguardando_preparacao',time:'12:34',items:[{id:301,name:'Filé ao molho',q:1,price:4600},{id:302,name:'Água mineral',q:1,price:500}]}]}]
+    });
+    let data=initial(), selected=3, route='login', scenario='normal', filter='all', managerView='orders', category='Todos', action=null, toastTimer, sequence=1000;
+    const status = {aguardando_preparacao:['Aguardando','wait'],em_preparacao:['Em preparo','prep'],pronto:['Pronto para servir','ready'],entregue:['Entregue','neutral'],cancelado:['Cancelado','neutral']};
+    const badge = state => `<span class="badge ${status[state]?.[1] || 'neutral'}">${esc(status[state]?.[0] || state)}</span>`;
+    const orderFor = id => data.orders.find(o=>o.table===id&&!o.closed);
+    const current = () => orderFor(selected);
+    const tableNumber = id => data.tables.find(t=>t.id===id)?.numero ?? id;
+    const orderNumber = o => o.numero ?? tableNumber(o.table);
+    const total = order => [...order.draft,...order.lots.flatMap(l=>l.items)].reduce((sum,i)=>sum+i.q*i.price,0);
+    const closable = order => !order.draft.length && !order.pending && order.lots.every(l=>['entregue','cancelado'].includes(l.status));
+    const brand = () => `<a href="#login" class="brand" aria-label="Sabor e Arte, início">${icon('restaurant','brand-symbol')}<span class="wordmark">sabor <em>&</em> arte</span></a>`;
+    function notify(text){clearTimeout(toastTimer);$('#toast span').textContent=text;$('#toast').hidden=false;toastTimer=setTimeout(()=>$('#toast').hidden=true,5500)}
+
+    // Contas fictícias exclusivas do protótipo; nenhum acesso a serviços reais.
+    const demoUsers=[{login:'ana.garcom',name:'Ana Lima',role:'garcom'},{login:'bruno.garcom',name:'Bruno Alves',role:'garcom'},{login:'cozinha',name:'Equipe de cozinha',role:'cozinha'},{login:'gerente',name:'Clara Lima',role:'gerente'}];
+    const sessionKey='restaurante.prototipo.usuario';
+    let user=null;
+    try{user=demoUsers.find(u=>u.login===sessionStorage.getItem(sessionKey))||null}catch{}
+    function rememberUser(next){user=next;try{if(next)sessionStorage.setItem(sessionKey,next.login);else sessionStorage.removeItem(sessionKey)}catch{}}
+    function initials(name){const parts=name.trim().split(/\s+/);return parts.length>1?(parts[0][0]+parts.at(-1)[0]).toUpperCase():parts[0].slice(0,2).toUpperCase()}
+    function loginError(){const error=$('#login-error');error.hidden=false;error.textContent='Usuário ou senha inválidos. Confira os dados e tente novamente.';for(const id of ['login-user','login-pass']){$('#'+id).setAttribute('aria-invalid','true');$('#'+id).setAttribute('aria-describedby','login-error')}$('#login-pass').focus()}
+    function header(){return `<header class="topbar">${brand()}<div class="top-right"><span class="service-name"><span class="dot"></span> Atendimento · almoço</span><div class="identity"><span class="avatar" aria-hidden="true">${esc(initials(user.name))}</span><div><strong>${esc(user.name)}</strong><span class="muted">${{garcom:'Garçom',cozinha:'Cozinha',gerente:'Gerente'}[user.role]}</span></div></div><button type="button" class="logout" data-action="logout" aria-label="Sair">${icon('exit')}</button></div></header>`}
+    function pageHeading(title,description,extra=''){return `<div class="page-heading"><div><h1 id="page-title" tabindex="-1">${title}</h1><p>${description}</p></div><div class="page-actions">${extra || `<span class="small muted updated">Atualizado às 12:42</span><button type="button" class="btn" data-action="refresh">${icon('refresh')} Atualizar</button>`}</div></div>`}
+    function notice(){if(scenario==='error')return `<div class="notice error" role="alert">${icon('info')}<div><strong>Não foi possível atualizar.</strong>Você está vendo a última consulta. Tente novamente antes de continuar.</div><button type="button" class="btn" data-action="refresh">Tentar novamente</button></div>`;if(scenario==='pending')return `<div class="notice" role="status">${icon('clock')}<div><strong>Envio pendente para a cozinha.</strong>A comanda foi registrada. Aguarde a confirmação antes de reenviar os mesmos itens.</div><button type="button" class="btn" data-action="refresh">Consultar</button></div>`;return ''}
+    function placeholder(){
+      if(scenario==='loading')return `<p class="loading-label" role="status">Carregando ${route==='cozinha'?'fila de preparo':'informações'}…</p><div class="loading-grid" aria-hidden="true"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div>`;
+      if(scenario!=='empty')return '';
+      const content=route==='cozinha'?['Nenhum lote na fila.','Os próximos lotes confirmados aparecerão aqui.']:route==='garcom'?['Nenhuma mesa disponível.','As mesas ativas aparecerão aqui para iniciar os atendimentos.']:managerView==='products'?['O cardápio está vazio.','Cadastre o primeiro produto para começar.']:managerView==='tables'?['Nenhuma mesa cadastrada.','Cadastre as mesas do restaurante para iniciar os atendimentos.']:['Nenhuma comanda neste atendimento.','As comandas abertas e finalizadas aparecerão aqui.'];
+      return `<section class="panel empty-view">${icon(route==='cozinha'?'restaurant':'table')}<h2>${content[0]}</h2><p>${content[1]}</p>${route==='gerente'&&managerView==='products'?'<button type="button" class="btn primary" data-action="edit-product">Novo produto</button>':route==='gerente'&&managerView==='tables'?'<button type="button" class="btn primary" data-action="edit-table">Nova mesa</button>':''}</section>`;
+    }
+    function render(){
+      const requested=location.hash.slice(1);
+      route=user?user.role:'login';
+      if(requested!==route)history.replaceState(null,'',location.pathname+location.search+'#'+route);
+      if(route==='garcom'&&(!data.tables.find(t=>t.id===selected)?.active||(current()&&current().owner!==user.name))){selected=data.tables.find(t=>t.active&&orderFor(t.id)?.owner===user.name)?.id||data.tables.find(t=>t.active&&!orderFor(t.id))?.id||data.tables.find(t=>t.active)?.id||0;}
+      document.querySelectorAll('[data-route]').forEach(a=>{if(a.dataset.route===route)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+      $('#scenario').disabled=route==='login';
+      $('#screen').innerHTML=route==='login'?login():`${header()}<main id="conteudo">${route==='garcom'?waiter():route==='cozinha'?kitchen():manager()}</main>`;
+      if(route==='garcom'&&scenario==='pending')document.querySelectorAll('#screen [data-action=menu],#screen [data-action=send],#screen [data-action=remove-draft]').forEach(button=>button.disabled=true);
+      document.title=`${{login:'Entrar',garcom:'Mesas e comandas',cozinha:'Fila de preparo',gerente:'Gerência'}[route]} · Sabor & Arte`;
+    }
+    function login(){return `<main id="conteudo" class="login" style="max-width:none;padding:0"><section class="login-story">${brand()}<h1>O salão e a cozinha.<br><em>No mesmo ritmo.</em></h1><p>Da primeira escolha à última rodada, cada pedido encontra o seu caminho.</p><img class="login-food" src="assets/imagens/prato-grelhado.jpg" alt="Prato de carne grelhada com legumes e acompanhamentos" width="1100" height="734" fetchpriority="high"><div class="story-divider"></div><small>Sabor & Arte · Gestão do restaurante</small></section><section class="login-form-side" aria-labelledby="login-heading"><form id="login-form" class="login-card" method="post" action="#login"><h2 id="login-heading">Entre para o atendimento.</h2><p>Use seu usuário e sua senha.</p><div class="field"><label for="login-user">Usuário</label><input id="login-user" class="input" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></div><div class="field"><label for="login-pass">Senha</label><div class="password-field"><input id="login-pass" class="input" type="password" name="password" autocomplete="current-password" enterkeyhint="go" required><button type="button" class="password-toggle" data-action="password-visibility" aria-label="Mostrar senha" aria-pressed="false">${icon('eye')}</button></div></div><p id="login-error" class="field-error" role="alert" hidden></p><button class="btn primary" type="submit">Entrar ${icon('arrow')}</button></form></section></main>`}
+    function waiter(){
+      const order=current();
+      let tables=data.tables.filter(t=>t.active).filter(t=>filter!=='mine'||orderFor(t.id)?.owner===user.name);
+      return pageHeading('Mesas e comandas','Um bom atendimento começa por aqui.')+notice()+(placeholder()||`<div class="waiter-layout"><section aria-label="Mesas do restaurante"><div class="section-heading"><h2>Escolha uma mesa</h2><div class="segmented"><button type="button" data-action="filter" data-value="all" aria-pressed="${filter==='all'}">Todas</button><button type="button" data-action="filter" data-value="mine" aria-pressed="${filter==='mine'}">Minhas</button></div></div><div class="table-grid">${tables.map(t=>{const o=orderFor(t.id),other=o&&o.owner!==user.name;return `<button type="button" class="table-tile ${selected===t.id?'selected':''} ${other?'unavailable':''}" data-action="table" data-id="${t.id}" aria-pressed="${selected===t.id}" ${other?'disabled':''}><div class="table-top"><span class="table-num">${String(t.numero).padStart(2,'0')}</span>${icon(selected===t.id?'check':'table',selected===t.id?'selected-check':o?'':'free-icon')}</div><span class="badge ${o?other?'neutral':'prep':'ready'}">${o?other?'Ocupada':'Sua comanda':'Livre'}</span><span class="label">${o?other?'Atendimento em andamento':money(total(o)):'Abrir atendimento'}</span></button>`}).join('')}</div><div class="legend"><span><i></i>Livre</span><span><i class="busy"></i>Sua comanda</span><span><i class="other"></i>Outro atendimento</span></div><div class="shift-note"><strong>Mais uma rodada? Sem problema.</strong>Os novos itens são enviados separadamente. O que já está na cozinha continua no seu lote.</div></section><section class="panel order-panel" aria-label="Comanda selecionada">${order?orderView(order):`<div class="open-table">${icon('table','large-icon')}<h2>Mesa ${String(tableNumber(selected)).padStart(2,'0')}</h2><p>Esta mesa está livre. Abra uma comanda para começar a anotar os pedidos.</p><button type="button" class="btn primary" data-action="open-order">Abrir comanda ${icon('arrow')}</button></div>`}</section></div>`);
+    }
+    function orderView(o){const ready=o.lots.filter(l=>l.status==='pronto');return `<div class="panel-head"><div class="order-title"><span class="table-mark">${String(orderNumber(o)).padStart(2,'0')}</span><div><h2>Mesa ${String(orderNumber(o)).padStart(2,'0')}</h2><p>Comanda aberta às ${o.time} · ${esc(o.owner)}</p></div></div><span class="badge neutral">Em atendimento</span></div>${ready.length?`<div class="ready-notice">${icon('bell')}<div><strong>${ready.length===1?'Um lote pronto para servir.':`${ready.length} lotes prontos para servir.`}</strong><p>Confira os itens e registre a entrega ao levar à mesa.</p></div></div>`:''}${o.lots.map((l,i)=>`<div class="round"><div class="round-title"><h3>Lote ${String(i+1).padStart(2,'0')} <span class="muted">· ${l.time}</span></h3>${badge(l.status)}</div>${l.items.map(item=>itemLine(item,l.status==='aguardando_preparacao'?`<button type="button" class="remove-item" data-action="remove-sent" data-lot="${l.id}" data-id="${item.id}" aria-label="Retirar ${esc(item.name)}">${icon('close','small-icon')}</button>`:'')).join('')}${l.status==='pronto'?`<div class="round-footer"><span>Conferir antes de levar à mesa.</span><button type="button" class="btn green" data-action="deliver" data-id="${l.id}">${icon('check')} Registrar entrega</button></div>`:l.status==='em_preparacao'?`<div class="round-footer"><span>${icon('clock','small-icon')} A cozinha está preparando este lote.</span></div>`:l.status==='aguardando_preparacao'?`<div class="round-footer"><span>Itens podem ser retirados antes do preparo.</span></div>`:''}</div>`).join('')}<div class="round draft"><div class="round-title"><h3>Novos itens ${o.draft.length?`<span class="badge neutral">${o.draft.reduce((a,i)=>a+i.q,0)}</span>`:''}</h3><button type="button" class="text-btn" data-action="menu">${icon('plus','small-icon')} Adicionar itens</button></div>${o.draft.length?o.draft.map(i=>itemLine(i,`<button type="button" class="remove-item" data-action="remove-draft" data-id="${i.id}" aria-label="Retirar ${esc(i.name)}">${icon('close','small-icon')}</button>`)).join(''):`<div class="empty-draft"><span>Os itens da próxima rodada ficam aqui.</span></div>`}${o.draft.length?`<div class="round-footer"><span>Apenas os novos itens serão enviados.</span><button type="button" class="btn primary" data-action="send">Enviar para a cozinha ${icon('arrow')}</button></div>`:''}</div><div class="order-bottom"><div class="total-row"><span>Total da comanda</span><strong class="number">${money(total(o))}</strong></div><div class="bottom-actions"><p>${closable(o)?'Tudo entregue. A comanda já pode ser encerrada.':'Encerre após entregar os lotes e enviar ou retirar os novos itens.'}</p><button type="button" class="btn" data-action="close-order" data-id="${o.id}">Encerrar comanda</button></div></div>`}
+    function itemLine(item,extra=''){return `<div class="item-line"><span class="qty-label">${item.q}×</span><span class="item-name">${esc(item.name)}</span><span class="item-price">${money(item.price*item.q)}</span>${extra}</div>`}
+    function kitchen(){const lanes=[['aguardando_preparacao','Aguardando',''],['em_preparacao','Em preparo','preparing'],['pronto','Prontos para servir','done']];return pageHeading('Fila de preparo','Cada lote no seu tempo. Cada mesa bem atendida.')+notice()+(placeholder()||`<div class="board">${lanes.map(([s,title,cls])=>{const tickets=data.orders.flatMap(o=>o.lots.filter(l=>l.status===s||(s==='pronto'&&l.status==='entregue')).map(l=>({o,l})));return `<section class="lane ${cls}" aria-label="${title}"><h2 class="lane-title"><i class="lane-dot"></i>${title}<span>${tickets.length}</span></h2>${tickets.map(({o,l})=>`<article class="panel ticket"><div class="ticket-head"><div><h3>Mesa ${String(orderNumber(o)).padStart(2,'0')}</h3><p>Lote ${String(o.lots.indexOf(l)+1).padStart(2,'0')} · ${esc(o.owner)}</p></div><span class="elapsed">${icon('clock','small-icon')} ${l.time}</span></div>${l.items.map(item=>`<div class="item-line"><span class="qty-label">${item.q}×</span><span class="item-name">${esc(item.name)}</span></div>`).join('')}<div class="ticket-foot">${s==='aguardando_preparacao'?`<button type="button" class="btn" data-action="prepare" data-id="${l.id}">Iniciar preparo ${icon('arrow')}</button>`:s==='em_preparacao'?`<button type="button" class="btn green" data-action="ready" data-id="${l.id}">${icon('check')} Marcar como pronto</button>`:`<span class="ready-label">${icon('bell','small-icon')} Preparo concluído</span>`}</div></article>`).join('')||`<div class="lane-empty">${s==='aguardando_preparacao'?'Nenhum lote na espera.':s==='em_preparacao'?'Nenhum lote em preparo.':'Os próximos lotes prontos aparecem aqui.'}</div>`}</section>`}).join('')}</div><p class="board-note">${icon('info','small-icon')} Aqui aparecem somente os itens confirmados. Novas rodadas chegam em lotes separados.</p>`)}
+    function manager(){const closed=data.orders.filter(o=>o.closed),open=data.orders.filter(o=>!o.closed);let content='';if(managerView==='orders')content=ordersTable(open,closed);if(managerView==='products')content=productsTable();if(managerView==='tables')content=tablesTable();return pageHeading('Gerência','O essencial para cuidar da operação.')+`<nav class="manager-nav" aria-label="Seções da gerência">${[['orders','Comandas'],['products','Cardápio'],['tables','Mesas']].map(([v,label])=>`<button type="button" data-action="manager-tab" data-value="${v}" aria-pressed="${managerView===v}">${label}</button>`).join('')}</nav>`+notice()+(placeholder()||content)}
+    function ordersTable(open,closed){return `<div class="summary"><div><strong>${open.length}</strong><span>comandas abertas</span></div><div><strong>${closed.length}</strong><span>comandas finalizadas</span></div><div><strong class="number">${money(closed.reduce((n,o)=>n+total(o),0))}</strong><span>valor das contas fechadas</span></div></div><section class="panel"><div class="table-toolbar"><h2 style="font-size:15px">Comandas do atendimento</h2><span class="badge neutral">${data.orders.length} registros</span></div><div class="data-scroll"><table><thead><tr><th>Mesa</th><th>Responsável</th><th>Abertura</th><th>Situação</th><th class="align-right">Total</th><th class="align-right">Ação</th></tr></thead><tbody>${[...open,...closed].map(o=>`<tr><td><strong>Mesa ${String(orderNumber(o)).padStart(2,'0')}</strong></td><td>${esc(o.owner)}</td><td class="number">${o.time}</td><td>${o.closed?'<span class="badge neutral">Finalizada</span>':closable(o)?'<span class="badge ready">Tudo entregue</span>':'<span class="badge prep">Em atendimento</span>'}</td><td class="align-right number">${money(total(o))}</td><td class="align-right"><button type="button" class="text-btn" data-action="view-order" data-id="${o.id}">Ver comanda ${icon('arrow','small-icon')}</button></td></tr>`).join('')}</tbody></table></div><div class="table-footer">A gerência consulta todas as comandas e encerra apenas as que não têm pendências.</div></section>`}
+    function productsTable(){return `<section class="panel"><div class="table-toolbar"><label class="search"><span class="sr-only">Buscar produto</span>${icon('search')}<input id="product-search" type="search" class="input" placeholder="Buscar no cardápio"></label><button type="button" class="btn primary" data-action="edit-product">${icon('plus')} Novo produto</button></div><div class="data-scroll"><table><thead><tr><th>Produto</th><th class="align-right">Preço</th><th>Disponibilidade</th><th class="align-right">Ações</th></tr></thead><tbody>${data.products.map(p=>`<tr data-product-name="${esc(p.name.toLocaleLowerCase('pt-BR'))}"><td><strong>${esc(p.name)}</strong>${!p.active?'<span class="muted">Produto desativado</span>':''}</td><td class="align-right number">${money(p.price)}</td><td><button type="button" class="switch" role="switch" aria-label="Disponibilidade de ${esc(p.name)}" aria-checked="${p.active&&p.available}" data-action="availability" data-id="${p.id}" ${p.active?'':'disabled'}><span></span></button> <span class="small muted">${p.active&&p.available?'Disponível':'Indisponível'}</span></td><td class="align-right"><div class="row-actions"><button type="button" class="text-btn" data-action="edit-product" data-id="${p.id}" ${p.active?'':'disabled'}>Editar</button><button type="button" class="text-btn" data-action="deactivate-product" data-id="${p.id}" ${p.active?'':'disabled'}>Desativar</button></div></td></tr>`).join('')}<tr id="product-no-results" hidden><td colspan="4">Nenhum produto encontrado. Tente outro nome.</td></tr></tbody></table></div><div class="table-footer">Alterações de preço valem para novos itens. Comandas já registradas preservam seu valor.</div></section>`}
+    function tablesTable(){return `<section class="panel"><div class="table-toolbar"><h2 style="font-size:15px">Mesas do restaurante</h2><button type="button" class="btn primary" data-action="edit-table">${icon('plus')} Nova mesa</button></div><div class="data-scroll"><table><thead><tr><th>Mesa</th><th>Situação</th><th>Responsável</th><th>Cadastro</th><th class="align-right">Ações</th></tr></thead><tbody>${data.tables.map(t=>{const o=orderFor(t.id);return `<tr><td><strong>Mesa ${String(t.numero).padStart(2,'0')}</strong></td><td><span class="badge ${o?'prep':t.active?'ready':'neutral'}">${o?'Ocupada':t.active?'Livre':'Inativa'}</span></td><td>${o?esc(o.owner):'—'}</td><td>${t.active?'Ativa':'Desativada'}</td><td class="align-right"><div class="row-actions"><button type="button" class="text-btn" data-action="edit-table" data-id="${t.id}" ${o||!t.active?'disabled':''}>Renumerar</button>${t.active?`<button type="button" class="text-btn" data-action="deactivate-table" data-id="${t.id}" ${o?'disabled':''}>Desativar</button>`:`<button type="button" class="text-btn" data-action="reactivate-table" data-id="${t.id}">Reativar</button>`}</div></td></tr>`}).join('')}</tbody></table></div><div class="table-footer">Mesas ocupadas só podem ser renumeradas ou desativadas após o encerramento da comanda.</div></section>`}
+    function showAction(title,body,footer,handler=null){action=handler;$('#action-title').textContent=title;$('#action-body').innerHTML=body;$('#action-footer').innerHTML=footer;$('#action-dialog').showModal()}
+    const cancelButton=()=>`<button type="button" class="btn" data-action="cancel-dialog" autofocus>Voltar</button>`;
+    const confirmButton=(text,extra='primary')=>`<button type="button" class="btn ${extra}" data-action="confirm-dialog">${text}</button>`;
+    function showMenu(){category='Todos';$('#menu-search').value='';$('#menu-context').textContent=`Mesa ${String(tableNumber(selected)).padStart(2,'0')} · apenas novos itens`;renderMenu();$('#menu-dialog').showModal()}
+    function renderMenu(){const term=$('#menu-search').value.toLocaleLowerCase('pt-BR');const products=data.products.filter(p=>p.active&&p.available&&p.name.toLocaleLowerCase('pt-BR').includes(term));$('#menu-products').innerHTML=products.map(p=>`<div class="product">${p.id===4?'<img class="product-photo" src="assets/imagens/salada.jpg" alt="Salada com folhas, legumes e acompanhamentos" width="640" height="640" loading="lazy">':''}<div class="product-details"><strong>${esc(p.name)}</strong><p class="number">${money(p.price)}</p></div><div class="product-add"><label><span class="sr-only">Quantidade de ${esc(p.name)}</span><input type="number" class="input product-quantity" inputmode="numeric" min="1" max="2147483647" step="1" value="1" name="quantidade"></label><button type="button" class="btn" data-action="add-product" data-id="${p.id}" aria-label="Adicionar ${esc(p.name)}">${icon('plus')}</button></div></div>`).join('')||'<p class="muted small">Nenhum produto disponível encontrado.</p>';updateMenuCounter()}
+    function updateMenuCounter(){const draft=current()?.draft||[];const count=draft.reduce((a,i)=>a+i.q,0);$('#menu-counter').textContent=count?`${count} ${count===1?'item adicionado':'itens adicionados'} · ${money(draft.reduce((n,i)=>n+i.q*i.price,0))}`:'Escolha os itens desta rodada.'}
+    function productForm(id){const p=data.products.find(p=>p.id===id);showAction(p?'Editar produto':'Novo produto',`<form id="product-form"><div class="field"><label for="p-name">Nome do produto</label><input id="p-name" name="nome" class="input" value="${esc(p?.name||'')}" required autofocus></div><div class="field"><label for="p-price">Preço (R$)</label><input id="p-price" name="preco" class="input" inputmode="decimal" type="text" value="${p?(p.price/100).toFixed(2).replace('.',','):''}" required></div><label class="checkbox-row"><input id="p-available" name="disponivel" type="checkbox" ${p&&!p.available?'':'checked'}> Disponível para novos pedidos</label><p class="small muted">${p?'O novo preço não altera os itens já registrados nas comandas.':'O produto será cadastrado com a disponibilidade indicada.'}</p></form>`,cancelButton()+`<button class="btn primary" type="submit" form="product-form">Salvar produto</button>`);$('#product-form').onsubmit=e=>{e.preventDefault();const name=$('#p-name').value.trim(),value=$('#p-price').value.trim(),parts=value.replace(',','.').split('.'),valid=/^\d+(?:[.,]\d{1,2})?$/.test(value),price=valid?Number(parts[0])*100+Number((parts[1]||'').padEnd(2,'0')):NaN;if(!name){$('#p-name').setCustomValidity('Informe um nome para o produto.');$('#p-name').reportValidity();return}if(!Number.isSafeInteger(price)||price<0){$('#p-price').setCustomValidity('Informe um preço válido, com até duas casas decimais.');$('#p-price').reportValidity();return}const values={name,price,available:$('#p-available').checked};if(p)Object.assign(p,values);else data.products.push({id:++sequence,...values,active:true});$('#action-dialog').close();scenario='normal';$('#scenario').value='normal';render();notify('Produto salvo.')};}
+    function tableForm(id){showAction(id?'Renumerar mesa':'Nova mesa',`<form id="table-form"><div class="field"><label for="t-number">Número da mesa</label><input type="number" name="numero" class="input" id="t-number" min="1" max="2147483647" step="1" value="${id?tableNumber(id):''}" required autofocus></div><p class="small muted">A numeração de comandas finalizadas permanece no histórico.</p><p id="table-error" class="feedback-message" role="alert"></p></form>`,cancelButton()+`<button class="btn primary" type="submit" form="table-form">Salvar mesa</button>`);$('#table-form').onsubmit=e=>{e.preventDefault();const n=Number($('#t-number').value);if(!Number.isInteger(n)||n<1||n>2147483647||data.tables.some(t=>t.numero===n&&t.id!==id)){$('#table-error').textContent='Este número já está em uso ou é inválido. Escolha outro número.';$('#t-number').setAttribute('aria-invalid','true');$('#t-number').setAttribute('aria-describedby','table-error');$('#t-number').focus();return}if(id)data.tables.find(t=>t.id===id).numero=n;else data.tables.push({id:++sequence,numero:n,active:true});$('#action-dialog').close();scenario='normal';$('#scenario').value='normal';render();notify('Mesa salva.')};}
+    function closeOrder(id){const o=data.orders.find(o=>o.id===id);if(!closable(o)||scenario==='pending'){showAction('Ainda há pendências',`<p>Para encerrar a mesa ${String(orderNumber(o)).padStart(2,'0')}, entregue todos os lotes e envie ou retire os novos itens. Um envio pendente também precisa ser confirmado.</p><p>A comanda permanece aberta.</p>`,cancelButton());return}showAction('Encerrar comanda?',`<p>Todos os itens foram entregues. Ao encerrar, a mesa ficará livre para um novo atendimento.</p><div class="confirm-summary"><span>Mesa ${String(orderNumber(o)).padStart(2,'0')}</span><strong>${money(total(o))}</strong></div>`,cancelButton()+confirmButton('Encerrar e liberar mesa'),()=>{o.closed=true;notify('Comanda encerrada. Mesa liberada.');render()})}
+    function viewOrder(id){const o=data.orders.find(o=>o.id===id);showAction(`Comanda · mesa ${String(orderNumber(o)).padStart(2,'0')}`,`<p>${esc(o.owner)} · aberta às ${o.time}</p>${o.lots.map((l,i)=>`<div class="detail-lot"><div class="round-title"><h3>Lote ${i+1}</h3>${badge(l.status)}</div>${l.items.map(i=>itemLine(i)).join('')}</div>`).join('')}${o.draft.length?`<h3>Novos itens</h3>${o.draft.map(i=>itemLine(i)).join('')}`:''}<div class="total-row"><span>Total da comanda</span><strong>${money(total(o))}</strong></div>`,cancelButton()+(!o.closed?`<button type="button" class="btn ${closable(o)?'primary':''}" data-action="close-view-order" data-id="${o.id}">Encerrar comanda</button>`:''))}
+    document.addEventListener('click',e=>{
+      const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action,id=Number(b.dataset.id),o=current();
+      if(a==='logout'){rememberUser(null);$('#menu-dialog').close();$('#action-dialog').close();if(location.hash!=='#login')location.hash='login';else render();return}
+      if(a==='password-visibility'){const field=$('#login-pass'),visible=field.type==='password';field.type=visible?'text':'password';b.setAttribute('aria-label',visible?'Ocultar senha':'Mostrar senha');b.setAttribute('aria-pressed',String(visible));b.innerHTML=icon(visible?'eye-off':'eye');return}
+      if(a==='reactivate-table'){data.tables.find(t=>t.id===id).active=true;render();notify('Mesa reativada.')}
+      if(a==='refresh'){scenario='normal';$('#scenario').value='normal';render();notify('Informações atualizadas.')}
+      if(a==='filter'){filter=b.dataset.value;render()}
+      if(a==='table'){selected=id;render()}
+      if(a==='manager-tab'){managerView=b.dataset.value;render()}
+      if(a==='open-order'){data.orders.push({id:++sequence,table:selected,owner:user.name,numero:tableNumber(selected),time:'12:42',closed:false,draft:[],lots:[]});render();notify('Comanda aberta. Adicione os primeiros itens.')}
+      if(a==='menu')showMenu();
+      if(a==='category'){category=b.dataset.value;renderMenu()}
+      if(a==='add-product'){const p=data.products.find(p=>p.id===id),quantity=b.closest('.product').querySelector('input'),q=Number(quantity.value);if(!p?.available||!o||!quantity.reportValidity())return;if(!Number.isSafeInteger(total(o)+p.price*q)){quantity.setCustomValidity('A quantidade excede o total permitido.');quantity.reportValidity();return}const item=o.draft.find(i=>i.product===id);if(item&&item.q+q>2147483647){quantity.setCustomValidity('A quantidade total do item excede o limite permitido.');quantity.reportValidity();return}if(item)item.q+=q;else o.draft.push({id:++sequence,product:id,name:p.name,price:p.price,q});updateMenuCounter();b.innerHTML=icon('check');b.setAttribute('aria-label',`Adicionar mais ${p.name}`)}
+      if(a==='remove-draft'){o.draft=o.draft.filter(i=>i.id!==id);render()}
+      if(a==='send'){o.lots.push({id:++sequence,status:'aguardando_preparacao',time:'12:42',items:o.draft});o.draft=[];render();notify('Lote enviado. Acompanhe o preparo na comanda.')}
+      if(a==='remove-sent'){const l=o.lots.find(l=>l.id===Number(b.dataset.lot));showAction('Retirar item do lote?',`<p>A retirada só é permitida enquanto o lote aguarda preparo. Confira a situação antes de continuar.</p>`,cancelButton()+confirmButton('Retirar item','danger'),()=>{if(l.status!=='aguardando_preparacao'){notify('O lote já está em preparo. A retirada não foi feita.');return}l.items=l.items.filter(i=>i.id!==id);if(!l.items.length)l.status='cancelado';render();notify('Item retirado do lote.')})}
+      if(a==='prepare'||a==='ready'){const entry=data.orders.flatMap(o=>o.lots.map(l=>({o,l}))).find(x=>x.l.id===id);if(!entry)return;entry.l.status=a==='prepare'?'em_preparacao':'pronto';render();notify(a==='prepare'?'Preparo iniciado.':`Mesa ${String(entry.o.table).padStart(2,'0')} pronta. Aviso para ${entry.o.owner}.`)}
+      if(a==='deliver'){o.lots.find(l=>l.id===id).status='entregue';render();notify('Entrega registrada. A comanda continua aberta para novas rodadas.')}
+      if(a==='close-order')closeOrder(id);
+      if(a==='view-order')viewOrder(id);
+      if(a==='close-view-order'){$('#action-dialog').close();closeOrder(id)}
+      if(a==='cancel-dialog')$('#action-dialog').close();
+      if(a==='confirm-dialog'){const callback=action;action=null;$('#action-dialog').close();callback?.()}
+      if(a==='edit-product')productForm(id);
+      if(a==='availability'){const p=data.products.find(p=>p.id===id);p.available=!p.available;render();notify(`${p.name}: ${p.available?'disponível':'indisponível'} para novos itens.`)}
+      if(a==='deactivate-product'){const p=data.products.find(p=>p.id===id);showAction('Desativar produto?',`<p><strong>${esc(p.name)}</strong> sairá do cardápio disponível. Os itens já registrados nas comandas serão preservados.</p>`,cancelButton()+confirmButton('Desativar','danger'),()=>{p.active=false;render();notify('Produto desativado no atendimento.')})}
+      if(a==='edit-table')tableForm(id);
+      if(a==='deactivate-table'){const t=data.tables.find(t=>t.id===id);showAction('Desativar mesa?',`<p>A mesa ${String(id).padStart(2,'0')} está livre e deixará de aparecer para novos atendimentos.</p>`,cancelButton()+confirmButton('Desativar','danger'),()=>{if(orderFor(id)){notify('A mesa está ocupada. Encerre a comanda primeiro.');return}t.active=false;render();notify('Mesa desativada no atendimento.')})}
+    });
+    document.addEventListener('submit',e=>{if(e.target.id==='login-form'){e.preventDefault();const account=demoUsers.find(u=>u.login===$('#login-user').value.trim());if(!account||$('#login-pass').value!=='demo'){loginError();return}$('#login-pass').value='';rememberUser(account);if(location.hash!=='#'+account.role)location.hash=account.role;else render()}});
+    document.addEventListener('input',e=>{if(['p-name','p-price'].includes(e.target.id)||e.target.classList.contains('product-quantity'))e.target.setCustomValidity('');if(['login-user','login-pass'].includes(e.target.id)){for(const id of ['login-user','login-pass']){$('#'+id).removeAttribute('aria-invalid');$('#'+id).removeAttribute('aria-describedby')}$('#login-error').hidden=true;}if(e.target.id==='product-search'){const term=e.target.value.toLocaleLowerCase('pt-BR');let count=0;document.querySelectorAll('[data-product-name]').forEach(row=>{row.hidden=!row.dataset.productName.includes(term);if(!row.hidden)count++});$('#product-no-results').hidden=count>0}});
+    $('#menu-search').addEventListener('input',renderMenu);
+    $('#menu-dialog').addEventListener('close',()=>{render();$('#menu-dialog').returnValue='';document.querySelector('#screen [data-action="menu"]')?.focus({preventScroll:true})});
+    $('#action-dialog').addEventListener('close',()=>{$('#action-dialog').returnValue=''});
+    $('#scenario').addEventListener('change',e=>{scenario=e.target.value;render()});
+    $('#reset').addEventListener('click',()=>{data=initial();selected=3;scenario='normal';filter='all';managerView='orders';$('#scenario').value='normal';render();notify('Dados de exemplo restaurados.')});
+    $('#toast button').addEventListener('click',()=>$('#toast').hidden=true);
+    window.addEventListener('hashchange',()=>{$('#menu-dialog').close();$('#action-dialog').close();scenario='normal';$('#scenario').value='normal';render();$('#toast').hidden=true});
+
+    document.querySelectorAll('.lab-nav [data-route]').forEach(link=>link.addEventListener('click',event=>{
+      event.preventDefault();$('#menu-dialog').close();$('#action-dialog').close();
+      const screen=link.dataset.route;rememberUser(screen==='login'?null:demoUsers.find(account=>account.login===({garcom:'ana.garcom',cozinha:'cozinha',gerente:'gerente'}[screen])));
+      scenario='normal';$('#scenario').value='normal';if(location.hash!=='#'+screen)location.hash=screen;else render();
+    }));
+    const cleanUrl=new URL(location.href);if(cleanUrl.searchParams.has('paleta')){cleanUrl.searchParams.delete('paleta');history.replaceState(null,'',cleanUrl)}
+    render();
+  </script>
+</body>
+</html>

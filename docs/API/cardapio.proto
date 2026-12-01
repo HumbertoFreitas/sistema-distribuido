@@ -1,0 +1,12 @@
+syntax = "proto3";
+package restaurante.cardapio.v1;
+service Cardapio {
+  rpc ValidarProduto(ValidarProdutoRequest) returns (ValidarProdutoResponse);
+}
+message ValidarProdutoRequest { string produto_id = 1; }
+message ValidarProdutoResponse {
+  string produto_id = 1;
+  string nome = 2;
+  int64 preco_centavos = 3;
+  bool disponivel = 4;
+}

@@ -1,0 +1,112 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/geist";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-sans: "Geist Variable", sans-serif;
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--card);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--muted);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--primary);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-overlay: var(--overlay);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+/* Paleta vinho do prototipo Sabor & Arte; estados mantem seu significado. */
+:root {
+  color-scheme: light;
+  --background: #f8f4f6;
+  --foreground: #382d37;
+  --card: #ffffff;
+  --primary: #7b3e62;
+  --primary-hover: #5e2d49;
+  --primary-foreground: #ffffff;
+  --muted: #f2e9ee;
+  --muted-foreground: #70616b;
+  --accent: #f4e8f0;
+  --border: #e7dce2;
+  --input: #98818f;
+  --success: #287252;
+  --success-subtle: #e9f4ed;
+  --warning: #805911;
+  --warning-subtle: #fbf3df;
+  --info: #185e80;
+  --info-subtle: #e5f2f6;
+  --destructive: #ab3630;
+  --overlay: #382d3766;
+  --radius: 0.5rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #211b20;
+  --foreground: #f5edf2;
+  --card: #2c242a;
+  --primary: #e2a9cd;
+  --primary-hover: #edc2dd;
+  --primary-foreground: #382132;
+  --muted: #3a3037;
+  --muted-foreground: #cdbbc6;
+  --accent: #483040;
+  --border: #50424c;
+  --input: #a48b9b;
+  --success: #8cdbb3;
+  --success-subtle: #203f32;
+  --warning: #f1cc81;
+  --warning-subtle: #493920;
+  --info: #91cfea;
+  --info-subtle: #203b49;
+  --destructive: #ffafa8;
+  --overlay: #100c10b3;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html {
+    @apply font-sans;
+    scrollbar-color: var(--input) var(--background);
+  }
+  body { margin: 0; @apply bg-background text-foreground; }
+  input, textarea { caret-color: var(--primary); }
+  ::selection { background: var(--primary); color: var(--primary-foreground); }
+  :where(button, input, textarea, select, a[href], [tabindex]):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+}
+
+@media (pointer: coarse) {
+  [data-slot="button"], .ui-touch-target { min-height: 44px; min-width: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; animation-duration: 0s !important; }
+}

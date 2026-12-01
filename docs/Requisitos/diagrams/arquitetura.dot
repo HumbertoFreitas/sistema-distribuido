@@ -1,0 +1,34 @@
+digraph G {
+ graph [rankdir=TB, bgcolor="white", fontname="DejaVu Sans", label="Arquitetura proposta — Kubernetes local", labelloc=t, fontsize=19, pad=0.25, nodesep=.45, ranksep=.65];
+ node [shape=box,style="rounded,filled",fillcolor="#e9f0f7",color="#57708a",fontname="DejaVu Sans",fontsize=11,margin=".16,.1"]; edge [fontname="DejaVu Sans",fontsize=9,color="#42576d",arrowsize=.75];
+ browser [label="SPA React / TypeScript
+Garçom · Cozinha · Gerente",fillcolor="#f3f4f5"];
+ subgraph cluster_k8s { label="Namespace restaurante"; labeljust=l; fontsize=13; style="rounded,dashed"; color="#8495a6"; fontname="DejaVu Sans";
+ gateway [label="API Gateway / Auth
+P3 · Fastify + build Vite"];
+ pedidos [label="Mesas e Pedidos
+P1 · FastAPI"];
+ cardapio [label="Cardápio
+P3 · FastAPI + gRPC"];
+ cozinha [label="Cozinha
+P2 · FastAPI"];
+ notifica [label="Notificações
+P2 · Node / Socket.IO"];
+ rabbit [label="RabbitMQ
+Exchange + filas",fillcolor="#e3f4ed",color="#45846b"];
+ db [label="PostgreSQL
+Bancos separados: pedidos / cardapio / cozinha",shape=cylinder,fillcolor="#fbf1df",color="#9a7e53"];
+ {rank=same;pedidos;cardapio;cozinha}
+ gateway -> pedidos [label="REST"]; gateway -> cardapio [label="REST"]; gateway -> cozinha [label="REST"];
+ pedidos -> cardapio [label="gRPC: validar produto",constraint=false];
+ pedidos -> cozinha [label="REST interno: retirar item",constraint=false];
+ pedidos -> rabbit [label="pedido.criado",style=dashed,color="#45846b"];
+ rabbit -> cozinha [label="pedido.criado",style=dashed,color="#45846b"];
+ cozinha -> rabbit [label="eventos de preparo / retirada",style=dashed,color="#45846b"];
+ rabbit -> pedidos [label="eventos de estado",style=dashed,color="#45846b"];
+ rabbit -> notifica [label="pedido.pronto",style=dashed,color="#45846b"];
+ pedidos -> db [label="SQL"]; cardapio -> db [label="SQL"]; cozinha -> db [label="SQL"];
+ }
+ browser -> gateway [label="SPA estática / REST :8080"];
+ notifica -> browser [label="Socket.IO :3001\nWebSocket",constraint=false,color="#536ca0"];
+}
