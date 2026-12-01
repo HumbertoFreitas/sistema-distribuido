@@ -22,7 +22,7 @@ export function criarServicoGarcom(requisitar: RequisitarApi): ServicoGarcom {
     },
     async obterPedido(pedidoId, signal) {
       return exigirDados(
-        await requisitar<Pedido>(`/api/pedidos/${pedidoId}`, { signal }),
+        await requisitar<Pedido>(`/api/pedidos/${encodeURIComponent(pedidoId)}`, { signal }),
         "Não foi possível carregar a comanda.",
       );
     },
@@ -34,7 +34,7 @@ export function criarServicoGarcom(requisitar: RequisitarApi): ServicoGarcom {
     },
     async adicionarItem(pedidoId, produtoId, quantidade) {
       return exigirDados(
-        await requisitar<ItemPedido>(`/api/pedidos/${pedidoId}/itens`, {
+        await requisitar<ItemPedido>(`/api/pedidos/${encodeURIComponent(pedidoId)}/itens`, {
           method: "POST",
           data: { produtoId, quantidade },
         }),
@@ -42,11 +42,14 @@ export function criarServicoGarcom(requisitar: RequisitarApi): ServicoGarcom {
       );
     },
     async retirarItem(pedidoId, itemId) {
-      await requisitar<null>(`/api/pedidos/${pedidoId}/itens/${itemId}`, { method: "DELETE" });
+      await requisitar<null>(
+        `/api/pedidos/${encodeURIComponent(pedidoId)}/itens/${encodeURIComponent(itemId)}`,
+        { method: "DELETE" },
+      );
     },
     async confirmarLote(pedidoId, loteId) {
       return exigirDados(
-        await requisitar<LotePedido>(`/api/pedidos/${pedidoId}/lotes`, {
+        await requisitar<LotePedido>(`/api/pedidos/${encodeURIComponent(pedidoId)}/lotes`, {
           method: "POST",
           data: { loteId },
         }),
@@ -55,15 +58,18 @@ export function criarServicoGarcom(requisitar: RequisitarApi): ServicoGarcom {
     },
     async entregarLote(pedidoId, loteId) {
       return exigirDados(
-        await requisitar<LotePedido>(`/api/pedidos/${pedidoId}/lotes/${loteId}/entregar`, {
-          method: "POST",
-        }),
+        await requisitar<LotePedido>(
+          `/api/pedidos/${encodeURIComponent(pedidoId)}/lotes/${encodeURIComponent(loteId)}/entregar`,
+          { method: "POST" },
+        ),
         "Não foi possível registrar a entrega.",
       );
     },
     async encerrarPedido(pedidoId) {
       return exigirDados(
-        await requisitar<Pedido>(`/api/pedidos/${pedidoId}/encerrar`, { method: "POST" }),
+        await requisitar<Pedido>(`/api/pedidos/${encodeURIComponent(pedidoId)}/encerrar`, {
+          method: "POST",
+        }),
         "Não foi possível encerrar a comanda.",
       );
     },

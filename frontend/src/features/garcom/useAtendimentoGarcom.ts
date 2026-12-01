@@ -21,6 +21,7 @@ type EstadoAtendimento = {
   ocupado: boolean;
   erro: string | null;
   aviso: string | null;
+  atualizadoEm: string | null;
   lotePendenteId: string | null;
   confirmacaoIncerta: boolean;
   alertas: AlertaGarcom[];
@@ -54,6 +55,7 @@ function estadoInicial(chave: string | null, temSocket: boolean): EstadoAtendime
     ocupado: false,
     erro: null,
     aviso: null,
+    atualizadoEm: null,
     lotePendenteId: null,
     confirmacaoIncerta: false,
     alertas: [],
@@ -223,6 +225,7 @@ export function useAtendimentoGarcom(
           mesaSelecionadaId: pedido ? pedido.mesaId : mesaAtual?.id ?? null,
           desatualizado: false,
           erro: null,
+          atualizadoEm: new Date().toISOString(),
           lotePendenteId: pendencia.lotePendenteId,
           confirmacaoIncerta: pendencia.confirmacaoIncerta,
         });

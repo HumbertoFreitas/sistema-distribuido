@@ -112,6 +112,11 @@ export function PainelGarcom({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          {estado.atualizadoEm && (
+            <span className="text-xs text-muted-foreground tabular-nums">
+              Atualizado às {formatHora(estado.atualizadoEm)}
+            </span>
+          )}
           {estado.alertaStatus === "conectado" && (
             <Badge variant="secondary" className="gap-1.5">
               <Bell className="size-3.5" aria-hidden="true" />
@@ -176,6 +181,20 @@ export function PainelGarcom({
           <AlertTriangle className="size-4" aria-hidden="true" />
           <AlertTitle>Atenção</AlertTitle>
           <AlertDescription>{estado.erro}</AlertDescription>
+          {!estado.bloqueado && (
+            <div className="mt-3">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={estado.atualizando || estado.ocupado}
+                onClick={() => {
+                  void atualizarAgora();
+                }}
+              >
+                Tentar novamente
+              </Button>
+            </div>
+          )}
         </Alert>
       )}
 
@@ -223,9 +242,20 @@ export function PainelGarcom({
             Mesas
           </h2>
           {estado.mesas === null ? (
-            <p className="text-sm text-muted-foreground">Carregando mesas...</p>
+            <div role="status" className="space-y-3">
+              <p className="text-sm text-muted-foreground">Carregando mesas…</p>
+              {[0, 1, 2].map(i => (
+                <div
+                  key={i}
+                  className="h-20 animate-pulse rounded-xl border bg-muted"
+                  aria-hidden="true"
+                />
+              ))}
+            </div>
           ) : estado.mesas.length === 0 ? (
-            <p className="text-sm text-muted-foreground">Nenhuma mesa ativa cadastrada.</p>
+            <p className="rounded-xl border bg-card px-5 py-6 text-sm text-muted-foreground">
+              Nenhuma mesa ativa cadastrada.
+            </p>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-1">
               {estado.mesas.map(mesa => {
@@ -234,7 +264,7 @@ export function PainelGarcom({
                 return (
                   <div
                     key={mesa.id}
-                    className={`rounded-lg border p-4 transition-colors ${
+                    className={`rounded-xl border p-4 transition-colors ${
                       selecionada ? "border-primary bg-primary/5" : "bg-card"
                     }`}
                   >
@@ -281,7 +311,7 @@ export function PainelGarcom({
           )}
         </section>
 
-        <section aria-labelledby="titulo-comanda" className="min-w-0 rounded-lg border bg-card p-4 sm:p-6">
+        <section aria-labelledby="titulo-comanda" className="min-w-0 rounded-xl border bg-card p-4 sm:p-6">
           {!pedido ? (
             <div className="flex flex-col items-center justify-center py-12 text-center text-muted-foreground">
               <Utensils className="mb-3 size-8 opacity-60" aria-hidden="true" />
@@ -411,7 +441,7 @@ export function PainelGarcom({
                           <p className="font-medium">
                             {item.quantidade}x {item.nomeProduto}
                           </p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="text-xs text-muted-foreground tabular-nums">
                             {formatCentavos(item.precoUnitarioCentavos)} un. · Subtotal{" "}
                             {formatCentavos(item.precoUnitarioCentavos * item.quantidade)}
                           </p>
@@ -486,9 +516,9 @@ export function PainelGarcom({
                                 className="flex flex-wrap items-center justify-between gap-2"
                               >
                                 <span
-                                  className={
+                                  className={`tabular-nums ${
                                     item.removido ? "line-through text-muted-foreground" : ""
-                                  }
+                                  }`}
                                 >
                                   {item.quantidade}x {item.nomeProduto} (
                                   {formatCentavos(item.precoUnitarioCentavos * item.quantidade)})
