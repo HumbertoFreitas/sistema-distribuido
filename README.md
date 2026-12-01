@@ -4,7 +4,7 @@ Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação
 
 Equipe identificada nos documentos: Cainã Farias da Silva, José Humberto Clemente Freitas Filho e Railton Araújo Mororó. **P2 — Cozinha e Notificações: José Humberto Clemente Freitas Filho.** P1 e P3 ainda aguardam atribuição nominal.
 
-**Estado:** base React/TypeScript/Vite preparada; [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API autenticada e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado, testados localmente. Telas e implantação seguem pendentes. Nenhum CT integrado é declarado concluído. Kubernetes foi escolhido pela equipe. A SPA substitui as páginas HTML/JS avulsas; nenhuma tecnologia de backend é substituída.
+**Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado; [painel React da Cozinha](frontend/src/features/cozinha/README.md) testado isoladamente. Composição frontend P3, demais telas/serviços e implantação integrada seguem pendentes. Nenhum CT integrado é declarado concluído. Kubernetes foi escolhido pela equipe. A SPA substitui as páginas HTML/JS avulsas; nenhuma tecnologia de backend é substituída.
 
 ## Organização
 
@@ -99,7 +99,7 @@ O comando permite executar este script apenas no processo aberto, sem alterar a 
 | Gateway | Fastify, plugins JWT/proxy/static, bcrypt; TypeScript/tsx |
 | Notificações | Fastify, plugin JWT, Socket.IO, amqplib; TypeScript/tsx |
 
-Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. Cozinha e Notificações têm implementação/testes locais; os demais backends têm estrutura e dependências. A SPA ainda não contém telas/rotas e abre vazia. Os CT-01–15 integrados dependem das implementações restantes e da integração futura.
+Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. Cozinha e Notificações têm implementação/testes locais; os demais backends têm estrutura e dependências. O painel da Cozinha existe, mas a SPA ainda não monta telas/rotas e abre vazia. Os CT-01–15 integrados dependem das implementações restantes e da integração futura.
 
 Cozinha e Notificações têm Dockerfiles executáveis, imagens construídas/testadas localmente e manifests próprios; instruções nos READMEs dos serviços. Dockerfiles dos demais serviços ainda são preparações comentadas.
 

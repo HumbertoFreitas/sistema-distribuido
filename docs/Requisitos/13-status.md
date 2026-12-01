@@ -5,7 +5,7 @@
 | Módulo | Responsável | Entregável | Situação |
 |---|---|---|---|
 | Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
-| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Domínio, PostgreSQL, API e RabbitMQ com 30 testes locais aprovados; imagem/manifests entregues. Painel e integração P1/P3 pendentes |
+| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Backend, imagem/manifests e painel entregues; 30 testes backend e 9 Playwright isolados aprovados. Composição frontend P3 e integração P1/P3 pendentes |
 | Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
 | Gateway | P3 | Autenticação, roteamento e build SPA, frontend comum/gerência | A verificar |
@@ -54,3 +54,7 @@ Servidor Socket.IO/Fastify e consumidor RabbitMQ implementados, com origem exata
 ## Quarto incremento P2 — imagens e manifests
 
 Imagens Cozinha/Python 3.14.4 e Notificações/Node 24.15.0 construídas e executadas sem root. Readiness das duas aprovada; teste adicional do fluxo P2 entre contêineres aprovou AMQP → Cozinha/REST → Notificações/Socket.IO direcionado. Deployments/Services P2 preparados conforme nomes/Secrets/ConfigMap canônicos. A API local do contexto minikube estava indisponível; dry-run não validou schemas e nenhum recurso foi aplicado. Infraestrutura comum P3 e CT-13 continuam pendentes; teste Docker não substitui Kubernetes. Frontend também teve build aprovado.
+
+## Quinto incremento P2 — painel da Cozinha
+
+Feature React implementada com serviço injetado compatível com `api<T>` de P3: fila em três colunas, itens retirados, início/conclusão, polling visível de 3 s, cancelamento e descarte de respostas antigas, reconciliação de falhas incertas e limpeza ao trocar sessão/401. Sem novos clientes/sessões/rotas compartilhados ou dependências. Nove testes Playwright isolados aprovados; typecheck/build/lint e inspeção visual 360/1920 px aprovados. Reprodução e interface pública no [README da feature](../../frontend/src/features/cozinha/README.md). APIs simuladas somente no QA; a SPA ainda não monta o painel. Composição AuthContext/API/rotas P3, integração com P1 e CTs completos/Kubernetes continuam pendentes.

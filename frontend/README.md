@@ -1,6 +1,6 @@
 # Frontend do restaurante
 
-Base única React/TypeScript/Vite, organizada conforme o guia Kubernetes e o contrato §7.3. A instalação prepara o desenvolvimento; páginas, rotas, sessão, clientes HTTP/socket e operações de negócio ainda serão implementados. `App.tsx` retorna `null`, portanto o navegador abre uma página vazia nesta etapa.
+Base única React/TypeScript/Vite, organizada conforme o guia Kubernetes e o contrato §7.3. P2 entregou o [painel da Cozinha](src/features/cozinha/README.md) com serviço injetado e o cliente Socket.IO compartilhado. Rotas, sessão, HTTP/configuração comuns e demais telas ainda serão implementados/integrados por seus donos. `App.tsx` retorna `null`, portanto o navegador ainda abre uma página vazia; o painel foi validado em fixture isolada.
 
 ## Ambiente e comandos
 
