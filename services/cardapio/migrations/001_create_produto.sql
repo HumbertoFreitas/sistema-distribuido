@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS produto (id UUID PRIMARY KEY, nome TEXT NOT NULL CHECK (btrim(nome) <> ''), preco_centavos BIGINT NOT NULL CHECK (preco_centavos >= 0 AND preco_centavos <= 9007199254740991), disponivel BOOLEAN NOT NULL, ativo BOOLEAN NOT NULL DEFAULT TRUE);
