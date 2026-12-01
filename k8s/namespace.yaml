@@ -1,2 +1,4 @@
-# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
-# Definir Namespace restaurante.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: restaurante

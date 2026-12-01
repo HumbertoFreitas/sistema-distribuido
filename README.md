@@ -107,6 +107,31 @@ Cozinha e Notificações têm Dockerfiles executáveis, imagens construídas/tes
 
 Verificação desta preparação: o script acima concluiu a reinstalação dos três projetos npm e a instalação/verificação dos três ambientes Python. TypeScript, build e lint do frontend passaram. Imports e inicialização local dos plugins Fastify/Socket.IO, bcrypt e bibliotecas Python foram conferidos; o proto canônico foi compilado para um descritor temporário. Nenhuma dessas verificações estabelece comunicação com PostgreSQL/RabbitMQ ou comprova integração distribuída/Kubernetes. Reprodução em Linux/contêiner ainda não verificada.
 
+## Implantação local no Kubernetes (Minikube — P3)
+
+Ambiente validado: Windows/PowerShell, Docker **29.4.0**, Minikube **v1.39.0** (driver `docker`), `kubectl` **v1.34.1** e Kubernetes **v1.37.0**.
+
+1. Iniciar o cluster e aplicar o namespace:
+   ```powershell
+   minikube start --driver=docker
+   kubectl apply -f k8s/namespace.yaml
+   ```
+2. Gerar e aplicar o Secret privado `restaurante-secrets` (não imprime segredos e protege PVCs/Secret existentes):
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-secrets.ps1
+   ```
+3. Construir as imagens, carregar no Minikube, criar os ConfigMaps de bootstrap (`postgres-bootstrap` e `rabbitmq-config`) e aplicar os manifests:
+   ```powershell
+   powershell -NoProfile -ExecutionPolicy Bypass -File scripts/implantar-minikube.ps1
+   ```
+   *(Observação: `k8s/postgres.yaml` e `k8s/rabbitmq.yaml` dependem dos ConfigMaps `postgres-bootstrap` e `rabbitmq-config`, criados automaticamente por `scripts/implantar-minikube.ps1` a partir de `infra/`.)*
+4. Expor o Gateway localmente:
+   ```powershell
+   kubectl port-forward svc/gateway 8080:8080 -n restaurante
+   ```
+
+Evidências reais de build, rollout, isolamento PostgreSQL, persistência pós-restart, REST e gRPC estão em [docs/Backend/evidencias/P3-implantacao.md](docs/Backend/evidencias/P3-implantacao.md).
+
 ## Orientação para agentes de desenvolvimento
 
 Leia [AgentsGuiaInicial.md](AgentsGuiaInicial.md) e o [guia de coordenação](docs/Agentes/00-coordenacao.md). Os perfis P1/P2/P3 estão em `docs/Agentes/`. As instruções complementam a especificação; não confirmam ADRs pendentes nem evidências de implementação.

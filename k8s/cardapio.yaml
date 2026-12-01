@@ -1,6 +1,86 @@
-# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
-# P3: Deployment e Service cardapio, namespace restaurante.
-# Portas internas HTTP 8000 e gRPC 50051; uma réplica e estratégia Recreate.
-# Imagem construída com services/cardapio/Dockerfile e contexto na raiz.
-# Secret: CARDAPIO_DATABASE_URL como DATABASE_URL e JWT_SECRET.
-# Probes /health e /ready; readiness exige banco/schema e servidor gRPC iniciado.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cardapio
+  namespace: restaurante
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cardapio
+  template:
+    metadata:
+      labels:
+        app: cardapio
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: cardapio
+          image: restaurante/cardapio:p3
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+          ports:
+            - name: http
+              containerPort: 8000
+            - name: grpc
+              containerPort: 50051
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: CARDAPIO_DATABASE_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: JWT_SECRET
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cardapio
+  namespace: restaurante
+spec:
+  type: ClusterIP
+  selector:
+    app: cardapio
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+    - name: grpc
+      port: 50051
+      targetPort: 50051

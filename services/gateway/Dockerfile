@@ -1,9 +1,21 @@
-# Preparação: este arquivo ainda não constrói uma imagem executável.
-# Serviço Gateway — Node.js/TypeScript/Fastify — P3.
-# Contexto de build: raiz do repositório; porta HTTP: 8080.
-# Usar imagem Node LTS com versão fixa, compatível com os lockfiles.
-# Em estágios de build: npm ci e build do frontend e do Gateway.
-# Disponibilizar frontend/qa no estágio de typecheck; copiar somente frontend/dist
-# e os artefatos necessários do Gateway para a imagem final, sem o Vite de dev.
-# Definir a entrada após implementar o serviço.
-# Credenciais serão fornecidas em runtime, fora da imagem.
+# Context: repository root (docker build -f services/gateway/Dockerfile .).
+FROM node:24.15.0-bookworm-slim AS frontend-builder
+WORKDIR /build/frontend
+COPY frontend/ ./
+RUN npm ci && npm run build
+
+FROM node:24.15.0-bookworm-slim AS gateway-builder
+WORKDIR /build/gateway
+COPY services/gateway/ ./
+RUN npm ci && npm run build
+
+FROM node:24.15.0-bookworm-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production PORT=8080 HOST=0.0.0.0 FRONTEND_DIST_DIR=/app/frontend-dist
+COPY --from=gateway-builder /build/gateway/package.json /build/gateway/package-lock.json /build/gateway/.npmrc ./
+RUN npm ci --omit=dev && npm cache clean --force
+COPY --from=gateway-builder /build/gateway/dist ./dist
+COPY --from=frontend-builder /build/frontend/dist ./frontend-dist
+USER node
+EXPOSE 8080
+CMD ["node", "dist/server.js"]

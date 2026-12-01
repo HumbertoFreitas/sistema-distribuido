@@ -18,8 +18,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RF01, RNF04 |
 | Passos | Logar nos três perfis; senha inválida; token ausente; garçom A tenta acessar comanda B; cozinha tenta CRUD de produto; token expirado, algoritmo JWT indevido ou claim obrigatório ausente; tentar rota interna via Gateway; acessar diretamente tela React de perfil errado e recarregar rota privada; expirar sessão durante consulta; conferir 403 sem logout e 401 autenticado com limpeza de sessão/socket/polling; JSON malformado e tipo inválido em operação autorizada. |
 | Esperado | Login válido 200; inválido/ausente 401; perfil/posse indevidos 403; rota interna não acessível; payload inválido 400 com envelope comum; nenhum dado alterado; rotas privadas não liberadas sem sessão válida; backend bloqueia acesso mesmo contornando a UI. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | Escopo P3 validado no Minikube (`docs/Backend/evidencias/P3-implantacao.md`): login `gerente`/`garcom1` 200, senha inválida e acesso sem token 401, `garcom1` em `POST /api/produtos` 403, `/interno/test` 404 JSON sem fallback HTML; cobertura automatizada em `gateway` (12/12) e `frontend` (Playwright). Aguarda integração P1/P2 para posse de comanda e perfil cozinha ponta a ponta. |
+| Situação | Parcial (escopo P3 aprovado; aguarda integração P1/P2) |
 
 ### CT-02: Mesa e comanda
 
@@ -40,8 +40,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RF04, RF05; RN03 |
 | Passos | Consultar produtos; adicionar quantidade 2; alterar preço no catálogo; tentar produto indisponível, desativado, inexistente e quantidade 0 ou acima de 2147483647; verificar, em teste isolado, resposta gRPC inválida e total monetário acima do limite seguro; parar Cardápio e tentar adicionar. |
 | Esperado | Preço de item preservado; log gRPC real; rejeição de entradas inválidas e 503 se indisponível sem gravar item. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | Escopo P3 validado no Minikube (`docs/Backend/evidencias/P3-implantacao.md`): REST `/api/produtos` (garçom vê disponíveis, gerente vê todos e executa CRUD) e gRPC `ValidarProduto` (`:50051`) com produto disponível, indisponível, `NOT_FOUND` e `INVALID_ARGUMENT`; suíte `cardapio` (144 pytest + `test_postgres_real.py` no cluster). Aguarda integração P1 (`pedidos` chamando gRPC). |
+| Situação | Parcial (escopo P3 aprovado; aguarda integração P1) |
 
 ### CT-04: Remoção e corrida de preparo
 
@@ -117,8 +117,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RF16, RF17 |
 | Passos | Criar/editar/desativar produto; criar/editar mesa; tentar desativar ou renumerar mesa ocupada; consultar resumo. |
 | Esperado | CRUD autorizado; 409 para desativação/renumeração de mesa ocupada; referências históricas intactas (renumerar mesa livre depois de fechar uma comanda não muda seu mesaNumero); totais corretos. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | Escopo P3 validado no Minikube (`docs/Backend/evidencias/P3-implantacao.md`) para CRUD de produtos via `/api/produtos` e UI do Gerente (34/34 Playwright). Aguarda integração P1 (`/api/mesas` e `/api/pedidos`) para fluxo de mesas/comandas no cluster. |
+| Situação | Parcial (escopo P3 aprovado; aguarda integração P1) |
 
 ### CT-11: Interface responsiva e fluxo integral
 
@@ -128,8 +128,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RNF02, SD04 |
 | Passos | Executar `npm ci`, `npm run typecheck` e `npm run build` em frontend; servir build pelo Gateway no cluster; abrir diretamente/recarregar `/garcom`, `/cozinha`, `/gerente` com perfis apropriados; conferir `/api/rota-inexistente`, `/interno/...` e asset inexistente sem fallback HTML; conferir `/config.json` sem segredos; abrir telas em viewport 360 px e 1920 px, testar navegação por teclado, foco e rótulos; verificar logout/relogin, montagem/desmontagem e ausência de sockets/listeners/polling duplicados; executar pela UI os fluxos funcionais de CT-02–CT-09 (mesa, itens, confirmação, preparo, alerta, entrega e nova rodada); injeção de falhas, corridas, duplicatas e testes de protocolo dos mesmos CTs são executados separadamente por API/integração. |
 | Esperado | Build bem-sucedido e SPA navegável; API/rotas internas/assets não são mascarados pelo fallback; sem edição de código; botões, estados e alertas legíveis; tela de garçom adaptada ao celular; fila e estados atualizam via REST mesmo sem recarregar a página, sem depender exclusivamente de alerta. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | Escopo P3 validado no Minikube (`docs/Backend/evidencias/P3-implantacao.md`): build multi-stage `gateway` (`frontend` `tsc -b` + `vite build`), `/` servindo SPA, `/config.json` sem segredos, `/api/rota-inexistente` e `/interno/test` retornando 404 JSON; UI `auth` + `gerente` validadas (34/34 Playwright desktop/mobile). Aguarda integração P1/P2 para fluxos CT-02–CT-09 pela UI. |
+| Situação | Parcial (escopo P3 aprovado; aguarda integração P1/P2) |
 
 ### CT-12: Tempo de resposta
 
@@ -150,8 +150,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RNF03, SD01, SD03, SD04 |
 | Passos | Instalar no cluster limpo pelo README, construir imagem Gateway com build Vite e dependências npm fixadas; kubectl get pods,svc,pvc; reiniciar pod de Pedidos/Cozinha; consultar registros; repetir fluxo; verificar persistência do catálogo e da fila, identidade do broker e impedimento de acesso de cada usuário aos outros dois bancos de domínio. |
 | Esperado | Serviços e PVC prontos; dados persistidos; comunicação volta após restart; anotar downtime. |
-| Obtido / evidência | [Recorte P2 em Docker aprovado](../Backend/evidencias/P2-recuperacao.md): SIGKILL/reinício de Cozinha preservou fila, retiradas, cancelamento e outbox, inclusive sem broker na partida; tempos registrados. Kubernetes/PVCs, demais serviços e segregação entre bancos ainda não executados neste CT. |
-| Situação | Parcial — recuperação P2 em Docker aprovada; CT integrado Kubernetes pendente |
+| Obtido / evidência | [Recorte P2 em Docker aprovado](../Backend/evidencias/P2-recuperacao.md): SIGKILL/reinício de Cozinha preservou fila, retiradas, cancelamento e outbox, inclusive sem broker na partida. [Recorte P3 em Minikube aprovado](../Backend/evidencias/P3-implantacao.md): builds Docker `cardapio`/`gateway`, deploy via `implantar-minikube.ps1`, 4 pods `1/1 Running` (`postgres`, `rabbitmq`, `cardapio`, `gateway`), PVCs `Bound`, isolamento estrito entre roles/bancos `pedidos`/`cardapio`/`cozinha`, persistência e identidade `rabbit@localhost` mantidas após `kubectl rollout restart` de Postgres e RabbitMQ, e `test_postgres_real.py` aprovado contra o cluster. Aguarda integração P1 (`pedidos`) para CT integrado completo no cluster. |
+| Situação | Parcial — recortes P2 (Docker) e P3 (Minikube/PVCs/isolamento) aprovados; CT integrado completo aguarda P1 |
 
 ### CT-14: Falhas e reentrega
 
@@ -179,10 +179,10 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 
 | Campo | Preenchimento |
 |---|---|
-| Commit e data | A preencher |
-| Ambiente Kubernetes e versões | A preencher |
-| Testes aprovados/reprovados | A preencher após execução |
-| Evidências | `docs/Backend/evidencias/` (criar somente após execução real, ocultar segredos) |
-| Problemas encontrados e correções | A preencher |
+| Commit e data | Branch `feat/p3-infra` (base `d3bd96b`) · 2026-12-01 |
+| Ambiente Kubernetes e versões | Windows/PowerShell · Docker `29.4.0` · Minikube `v1.39.0` (`docker`) · `kubectl` `v1.34.1` · Kubernetes `v1.37.0` |
+| Testes aprovados/reprovados | Escopo P3 aprovado (`CT-01`, `CT-03`, `CT-10`, `CT-11`, `CT-13` parciais por aguardarem integração P1/P2; 0 reprovações; `test_postgres_real.py` 1/1 no cluster) |
+| Evidências | `docs/Backend/evidencias/P3-implantacao.md`, `docs/Backend/evidencias/P2-recuperacao.md`, `docs/Backend/evidencias/P2-integracao-gateway.md` (sem segredos) |
+| Problemas encontrados e correções | Ajustes pré-deploy via revisão adversarial: proteção de PVC `rabbitmq-data`/Secret existente e UUIDs estáveis em `scripts/preparar-secrets.ps1`, restart automático pós-rebuild em `scripts/implantar-minikube.ps1` e `.gitattributes` com LF para `.sh`. |
 
 O teste CT-13 é necessário para sustentar a implantação Kubernetes; entregar apenas manifests não basta. CT-15 exige comunicação observada entre processos reais. Não declarar bônus, disponibilidade ou desempenho sem evidência.
