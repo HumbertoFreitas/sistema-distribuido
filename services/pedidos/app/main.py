@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -8,6 +9,7 @@ from app.config import Configuracao
 from app.domain.service import PublicadorEventos, ServicoPedidos
 from app.infrastructure.cozinha_client import ClienteCozinha, ClienteCozinhaHttp
 from app.infrastructure.grpc.client import ClienteCardapioGrpc, ValidadorCardapio
+from app.infrastructure.messaging import ConsumidorStatus, LoopOutbox, PublicadorPedidos
 from app.infrastructure.repositorio import RepositorioPedidos
 
 
@@ -18,6 +20,7 @@ def criar_app(
     cozinha: ClienteCozinha | None = None,
     publicador: PublicadorEventos | None = None,
     inicializar_banco: bool = True,
+    iniciar_mensageria: bool | None = None,
 ) -> FastAPI:
     """Fábrica da aplicação FastAPI do serviço Pedidos."""
     config = config or Configuracao.do_ambiente()
@@ -31,20 +34,33 @@ def criar_app(
         internal_token=config.internal_service_token,
         timeout_seconds=config.cozinha_timeout_seconds,
     )
+    ativar_workers = (publicador is None) if iniciar_mensageria is None else iniciar_mensageria
+    pub = publicador or PublicadorPedidos(repo, config.amqp_url)
+    loop_outbox = LoopOutbox(pub) if ativar_workers and isinstance(pub, PublicadorPedidos) else None
+    consumidor = ConsumidorStatus(repo, config.amqp_url) if ativar_workers else None
+
     servico = ServicoPedidos(
         repositorio=repo,
         cardapio=cliente_cardapio,
         cozinha=cliente_cozinha,
-        publicador=publicador,
+        publicador=pub,
     )
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
         if inicializar_banco and hasattr(repo, "inicializar"):
             repo.inicializar()
+        if loop_outbox is not None:
+            loop_outbox.iniciar()
+        if consumidor is not None:
+            consumidor.iniciar()
         try:
             yield
         finally:
+            if consumidor is not None:
+                await asyncio.to_thread(consumidor.parar)
+            if loop_outbox is not None:
+                await asyncio.to_thread(loop_outbox.parar)
             if hasattr(cliente_cardapio, "close"):
                 cliente_cardapio.close()
             if hasattr(cliente_cozinha, "close"):
