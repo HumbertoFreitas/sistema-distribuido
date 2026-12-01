@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import { LoginPage } from "@/features/auth";
+import { GerentePage } from "@/features/gerente";
 import { useAuth } from "@/shared/contexts/AuthContext";
 import { ProtectedRoute } from "@/shared/routes/ProtectedRoute";
 import { NotFoundPage } from "./NotFoundPage";
@@ -17,7 +18,7 @@ export function AppRoutes() {
     <Route path="/login" element={<LoginPage />} />
     <Route path="/garcom" element={<ProtectedRoute allowedRoles={["garcom"]}><RolePlaceholder role="garcom" /></ProtectedRoute>} />
     <Route path="/cozinha" element={<ProtectedRoute allowedRoles={["cozinha"]}><RolePlaceholder role="cozinha" /></ProtectedRoute>} />
-    <Route path="/gerente" element={<ProtectedRoute allowedRoles={["gerente"]}><RolePlaceholder role="gerente" /></ProtectedRoute>} />
+    <Route path="/gerente" element={<ProtectedRoute allowedRoles={["gerente"]}><GerentePage /></ProtectedRoute>} />
     <Route path="*" element={<NotFoundPage />} />
   </Routes>;
 }
