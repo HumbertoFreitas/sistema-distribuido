@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react";
-import { Button } from "./button";
+import { Button } from "./ui/button";
 import { cn } from "@/shared/lib/utils";
 
 export interface IconActionButtonProps extends Omit<ComponentProps<typeof Button>, "size" | "variant" | "aria-label"> {

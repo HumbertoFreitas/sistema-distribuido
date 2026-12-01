@@ -22,7 +22,7 @@ npm.cmd run dev
 |---|---|---|
 | `main.tsx`, `App.tsx` | Entrada enxuta e montagem da aplicação | P3 |
 | `composition/` | Integração entre features, rotas e providers | P3 |
-| `shared/components/ui/` | Primitivas e componentes adaptados do PI IV, com Base UI | P3 |
+| `shared/components/ui/` | Primitivas geradas pelo shadcn/Base UI | P3 |
 | `shared/components/`, `shared/layouts/`, `shared/hooks/`, `shared/lib/` | Componentes e utilitários transversais | P3 |
 | `shared/styles/index.css` | Tema e estilos globais | P3 |
 | `shared/contexts/`, `shared/routes/` | Futura sessão e proteção das rotas | P3 |
@@ -38,6 +38,8 @@ React Router usa o pacote `react-router` no modo declarativo previsto. Axios, So
 ## Organização por features
 
 Cada feature reúne suas páginas, componentes, hooks, serviços, tipos privados e testes. Criar as subpastas conforme houver implementação; um arquivo usado apenas pelo garçom pertence a `features/garcom/`, mesmo que seja um componente ou uma chamada HTTP. Cada módulo expõe uma interface pequena para a composição, definida quando existir implementação.
+
+Essa organização está registrada na [ADR-011](../docs/Requisitos/09-decisoes-arquiteturais.md#adr-011-organização-do-frontend-por-features). `composition/AppProviders.tsx` e `composition/AppRoutes.tsx` serão os pontos de integração quando providers e rotas existirem; `index.ts` só será criado em uma feature para expor uma interface pública necessária.
 
 O fluxo de imports segue `App → composition → features → shared`. A composição também pode consumir `shared`. Features consomem a sessão e os transportes comuns de `shared`; a integração de duas features acontece em `composition/`, sem importar os detalhes internos uma da outra. `shared` contém apenas código transversal e não importa features nem composição. Serviços de dados permanecem independentes de componentes, hooks e rotas React; componentes/hooks chamam esses serviços.
 
@@ -55,13 +57,15 @@ As variáveis `VITE_*` são públicas: não colocar credenciais, tokens ou DSNs 
 
 Os componentes úteis do Projeto IV foram incorporados à estrutura por features. A antiga pasta `ui/` da raiz foi removida; os originais estão preservados em backup local ignorado pelo Git.
 
+`shared/components/ui/` mantém primitivas geradas pelo shadcn, com seus nomes convencionais em minúsculas. Componentes próprios e compostos ficam em `shared/components/`, em PascalCase; componentes privados acompanham a feature. Usar Base UI internamente não transforma um componente próprio em arquivo gerado pelo shadcn.
+
 | Caminho | Componentes e decisões |
 |---|---|
-| `src/shared/components/ui/` | `Input`, `SearchInput`, `Badge`, `AlertBanner`, `AvatarIniciais`, `IconActionButton` e `SegmentedControl`, adaptados aos tokens atuais. |
+| `src/shared/components/` | `Input`, `SearchInput`, `Badge`, `AlertBanner`, `AvatarIniciais`, `IconActionButton` e `SegmentedControl`, adaptados aos tokens atuais. |
 | `src/shared/components/ui/button.tsx` | Botão canônico shadcn/Base UI, com as variantes `default`, `outline`, `secondary`, `ghost`, `destructive` e `link`. O Button antigo foi consolidado aqui. Importar com `button` em minúsculas. |
-| `src/shared/components/ui/Modal.tsx`, `Drawer.tsx` | Diálogos Base UI com título obrigatório, foco contido, retorno de foco e fechamento por Escape/clique externo. Compartilham a implementação interna `OverlayPanel`. `fecharBloqueado` impede fechamento e mostra uma explicação durante uma ação. |
-| `src/shared/components/ui/PopoverAcoes.tsx` | Popover Base UI ancorado no `gatilho`, com `rotulo` obrigatório. `children` pode receber a função `fechar` para encerrar após uma ação. Usa botões comuns; não promete semântica de menu. |
-| `src/shared/components/ui/ComboboxPesquisavel.tsx` | Combobox Base UI, com `rotulo`, busca sem acentos, opções desabilitadas, lista vazia e navegação por teclado. `valorSelecionado` é um ID; `onSelecionar` recebe ID/opção. Texto livre não cria uma seleção. |
+| `src/shared/components/Modal.tsx`, `Drawer.tsx` | Diálogos Base UI com título obrigatório, foco contido, retorno de foco e fechamento por Escape/clique externo. Compartilham a implementação interna `OverlayPanel`. `fecharBloqueado` impede fechamento e mostra uma explicação durante uma ação. |
+| `src/shared/components/PopoverAcoes.tsx` | Popover Base UI ancorado no `gatilho`, com `rotulo` obrigatório. `children` pode receber a função `fechar` para encerrar após uma ação. Usa botões comuns; não promete semântica de menu. |
+| `src/shared/components/ComboboxPesquisavel.tsx` | Combobox Base UI, com `rotulo`, busca sem acentos, opções desabilitadas, lista vazia e navegação por teclado. `valorSelecionado` é um ID; `onSelecionar` recebe ID/opção. Texto livre não cria uma seleção. |
 | `src/shared/components/PageHeader.tsx` | Cabeçalho simples com título, subtítulo, badge, ações e `onBack` opcional. Sem Sidebar, portais de cabeçalho ou navegação herdada. |
 | `src/features/auth/components/BotaoVisibilidadeSenha.tsx` | Mostrar/ocultar senha, com rótulos acessíveis e alvo de 44 px. O `Input` reserva espaço para essa ação. |
 

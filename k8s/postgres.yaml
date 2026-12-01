@@ -1,0 +1,8 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P3: definir Deployment e Service postgres, porta interna 5432, namespace restaurante.
+# Usar imagem com versão fixa, uma réplica e estratégia Recreate.
+# Definir PVC postgres-data e montagem compatível com a imagem escolhida.
+# Bootstrap: infra/postgres/bootstrap/01-bancos.sql, ainda não implementado.
+# Injetar credenciais administrativas e dos três bancos pelo Secret.
+# Readiness deve testar TCP após o bootstrap do servidor definitivo.
+# Preservar dados em reinícios; bootstrap inicial não substitui migrações.

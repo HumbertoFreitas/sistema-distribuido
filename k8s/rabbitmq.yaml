@@ -1,0 +1,8 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P3/P2: definir Deployment e Service rabbitmq, porta AMQP interna 5672.
+# Namespace restaurante; imagem com versão fixa, uma réplica e estratégia Recreate.
+# Definir PVC rabbitmq-data, montagem de dados e identidade de nó persistente.
+# Referência de configuração: infra/rabbitmq/rabbitmq.conf, ainda não implementado.
+# Injetar usuário próprio e senha pelo Secret; não usar guest para acesso remoto.
+# Readiness deve confirmar que o nó aceita conexões AMQP.
+# A topologia de exchange/filas/bindings segue o contrato e será declarada pelos clientes.

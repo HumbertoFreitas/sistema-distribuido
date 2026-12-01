@@ -14,6 +14,7 @@ Cada ADR registra contexto, decisão, alternativas e consequências. Decisões p
 | ADR-008 | JWT e perfis simples | Proposta |
 | ADR-009 | Retirada antes do preparo | Proposta para cobrir F4 |
 | ADR-010 | Implantação local sem observabilidade avançada | Proposta |
+| ADR-011 | Organização do frontend por features | Adotada para a organização interna da base |
 
 ## ADR-001: Microsserviços por domínio
 
@@ -134,3 +135,19 @@ Cada ADR registra contexto, decisão, alternativas e consequências. Decisões p
 **Alternativas:** Alta disponibilidade e monitoramento corporativo.
 
 **Consequências:** Menor esforço; limitações explícitas; não demonstrar como produção.
+
+## ADR-011: Organização do frontend por features
+
+**Status:** Adotada para a organização interna da base, por solicitação do responsável pelo repositório. Não ratifica as propostas Q1–Q5 nem declara funcionalidades implementadas.
+
+**Contexto:** A SPA única será desenvolvida por três integrantes. Agrupar todo o código por tipo técnico dispersaria mudanças de uma mesma funcionalidade. O projeto já dispõe de componentes comuns e de responsabilidades P1/P2/P3 definidas por escopo.
+
+**Decisão:** Concentrar código privado em `frontend/src/features/auth/`, `garcom/`, `cozinha/` e `gerente/`; recursos transversais em `shared/`; integração de rotas e providers em `composition/`, mantendo `App.tsx` enxuto. Criar subpastas e interfaces públicas conforme houver implementação. A sessão permanece compartilhada, conforme contrato §7.3; login e elementos privados ficam em `features/auth/`.
+
+Imports seguem `App → composition → features → shared`, com acesso direto da composição a `shared`. Features não importam detalhes internos de outras features; a composição integra suas interfaces públicas. `shared` não importa features nem composição. Serviços de dados permanecem independentes da UI. Primitivas geradas pelo shadcn ficam em `shared/components/ui/` com nomes convencionais; componentes próprios compartilhados ficam em `shared/components/`, em PascalCase.
+
+P1 mantém garçom; P2 cozinha e socket/alertas compartilhados; P3 auth, gerente, composição e demais recursos comuns. A divisão não implica correspondência entre uma feature visual e um microsserviço. Backends continuam independentes; o frontend mantém um único projeto npm/build.
+
+**Alternativas:** Organização global por camadas técnicas; aplicações separadas por perfil; adoção completa de Feature-Sliced Design. A estrutura escolhida atende ao escopo sem acrescentar camadas obrigatórias.
+
+**Consequências:** Mudanças privadas ficam próximas de seus consumidores e têm dono explícito. O isolamento depende dos imports e da coordenação dos recursos comuns, não apenas dos diretórios. Protótipos e QA ficam isolados das rotas de produto; o Gateway entregará somente o build da SPA. A reorganização não altera contratos de negócio nem antecipa Dockerfiles, manifests ou implementações ausentes.

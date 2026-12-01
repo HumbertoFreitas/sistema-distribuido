@@ -1,0 +1,6 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P2: Deployment e Service cozinha, namespace restaurante, porta HTTP 8000.
+# Uma réplica, estratégia Recreate e um processo de aplicação.
+# Imagem construída com services/cozinha/Dockerfile e contexto na raiz.
+# Secret: COZINHA_DATABASE_URL como DATABASE_URL; JWT_SECRET, INTERNAL_SERVICE_TOKEN, AMQP_URL.
+# Probes /health e /ready conforme guia; falha do broker não deve impedir consultas.

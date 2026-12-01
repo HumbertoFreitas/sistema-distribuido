@@ -54,7 +54,8 @@ frontend/                  # Projeto npm único; configurações e lockfile
       garcom/              # P1
       cozinha/             # P2
     shared/                # Código transversal; não importa features
-      components/ui/       # shadcn/Base UI
+      components/          # Componentes próprios compartilhados, PascalCase
+        ui/                # Primitivas geradas pelo shadcn/Base UI
       contexts/            # Sessão a implementar
       routes/              # Proteção de rotas a implementar
       layouts/
@@ -99,6 +100,10 @@ O comando permite executar este script apenas no processo aberto, sem alterar a 
 | Notificações | Fastify, plugin JWT, Socket.IO, amqplib; TypeScript/tsx |
 
 Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. Os backends têm somente estrutura e dependências; a SPA ainda não contém telas/rotas e abre vazia. Os protocolos e CT-01–15 dependem da implementação e integração futuras.
+
+Cada serviço tem um `Dockerfile` de preparação contendo apenas comentários sobre contexto, portas e etapas futuras. Esses arquivos ainda não constroem imagens executáveis; as instruções Docker serão preenchidas durante a implementação dos serviços.
+
+Seguindo o mesmo padrão, `k8s/` contém arquivos de preparação para namespace, ConfigMap, PostgreSQL, RabbitMQ e os cinco serviços, além de `secret.example.yaml` com nomes de chaves sem valores. `infra/postgres/bootstrap/01-bancos.sql`, `infra/rabbitmq/rabbitmq.conf` e `scripts/preparar-secrets.ps1` também contêm apenas comentários. Não há recursos Kubernetes aplicáveis, comandos SQL, configuração ativa de broker ou geração de Secrets implementados; nenhum cluster ou banco foi alterado.
 
 Verificação desta preparação: o script acima concluiu a reinstalação dos três projetos npm e a instalação/verificação dos três ambientes Python. TypeScript, build e lint do frontend passaram. Imports e inicialização local dos plugins Fastify/Socket.IO, bcrypt e bibliotecas Python foram conferidos; o proto canônico foi compilado para um descritor temporário. Nenhuma dessas verificações estabelece comunicação com PostgreSQL/RabbitMQ ou comprova integração distribuída/Kubernetes. Reprodução em Linux/contêiner ainda não verificada.
 

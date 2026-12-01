@@ -47,6 +47,10 @@ P1 implementa tela do garçom; P2 painel de cozinha e cliente de alertas junto a
 
 ## 5. Stack
 
+A organização interna da SPA segue a [ADR-011](09-decisoes-arquiteturais.md#adr-011-organização-do-frontend-por-features): `frontend/src/features/{auth,garcom,cozinha,gerente}/` concentra funcionalidades; `shared/` reúne recursos transversais e `composition/` integra rotas e providers. `App.tsx` permanece enxuto. A sessão fica em `shared`, enquanto a tela de login e seus elementos privados ficam em `features/auth/`. Componentes gerados pelo shadcn ficam em `shared/components/ui/`; componentes próprios compartilhados ficam em `shared/components/`.
+
+Imports seguem `App → composition → features → shared`; a composição também pode consumir `shared`. Features integram-se pela composição, sem importar detalhes internos umas das outras. `shared` permanece independente das features e da composição; serviços de dados são independentes da UI. Essa organização mantém uma única aplicação e um único build frontend, sem alterar os cinco serviços nem os contratos REST/gRPC/AMQP/Socket.IO. Convenções e caminhos detalhados no [README do frontend](../../frontend/README.md#organização-por-features).
+
 Python + FastAPI nos três serviços de domínio; Node.js/TypeScript + Fastify na borda; Socket.IO para notificações; grpcio/protobuf, cliente AMQP Python (pika ou equivalente) e amqplib em Node; PostgreSQL e RabbitMQ; React + TypeScript + Vite, React Router (modo declarativo, pacote `react-router`), Tailwind CSS, shadcn/ui com Base UI, Lucide React, Axios, Socket.IO Client e Context API para sessão; Docker para imagens, Kubernetes para implantação. Versões fixar após testes (ver [stack de interface](../Backend/Definicao_e_Justificativa_da_Stack_de_Interface.md)). O build estático fica na imagem do Gateway, sem microsserviço adicional; `/config.json` fornece somente configuração pública de socket, e a API permanece na mesma origem. Ver contrato §7.3 e guia Kubernetes.
 
 ## 6. Segurança

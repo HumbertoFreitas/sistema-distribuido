@@ -20,6 +20,8 @@ Até ratificar, usar a baseline em protótipos/testes locais; não fundir contra
 
 ## Fundação compartilhada do frontend
 Seguir a [organização por features](../../frontend/README.md#organização-por-features): P1 mantém `features/garcom/`, P2 `features/cozinha/`, P3 `features/auth/`, `features/gerente/`, `composition/` e `shared/`, exceto socket/alertas compartilhados de P2. Componentes, hooks, serviços, tipos e testes privados pertencem à respectiva feature. As interfaces de transporte e sessão compartilhadas conservam o contrato §7.3.
+
+A organização interna do frontend foi adotada na [ADR-011](../Requisitos/09-decisoes-arquiteturais.md#adr-011-organização-do-frontend-por-features); isso não preenche a ratificação pendente de Q1–Q5. Features não importam detalhes privados umas das outras; `composition/` integra suas interfaces públicas. Sessão e transportes comuns permanecem em `shared`. Gerados pelo shadcn ficam em `shared/components/ui/` e componentes próprios em `shared/components/`. P3 mantém essa separação e os pontos de composição.
 P3 cria a estrutura, dependências, alias, rotas, autenticação e componentes comuns; valida `npm ci`, `npm run typecheck` e `npm run build` e integra a base antes de P1/P2 criarem suas páginas. P2 acorda com P1 a assinatura do cliente socket; P3 e P1/P2 alinham DTOs compartilhados. Cada agente trabalha em sua própria branch e página. Só P3 altera o lockfile/configuração/rotas/UI comum, com acordo dos demais quando afetados. Não criar três projetos Vite ou frameworks de UI concorrentes.
 
 ## Como iniciar uma sessão

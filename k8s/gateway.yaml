@@ -1,0 +1,8 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P3: Deployment e Service gateway, namespace restaurante, porta HTTP 8080.
+# Uma réplica e estratégia Recreate.
+# Imagem construída com services/gateway/Dockerfile e contexto na raiz, incluindo build da SPA.
+# ConfigMap: PEDIDOS_URL, CARDAPIO_URL, COZINHA_URL e SOCKET_PUBLIC_URL.
+# Secret: JWT_SECRET e AUTH_USERS_JSON.
+# Probes /health e /ready; readiness exige configuração de autenticação carregada.
+# Exposição local prevista: port-forward 8080:8080; sem Vite em produção.

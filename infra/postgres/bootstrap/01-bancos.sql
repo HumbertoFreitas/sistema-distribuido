@@ -1,0 +1,7 @@
+-- Preparação: este arquivo ainda não executa comandos SQL.
+-- Criar bancos pedidos, cardapio e cozinha com usuários/donos exclusivos.
+-- Receber senhas de configuração privada, sem gravá-las neste arquivo.
+-- Revogar CONNECT público e permitir acesso apenas ao usuário de cada domínio e administração.
+-- Bootstrap deve suportar repetição sem alterar credenciais ou dados já existentes.
+-- Não criar tabelas de domínio aqui: schemas, migrações e seeds pertencem aos serviços.
+-- Bootstrap de volume novo não substitui migrações de um PVC existente.

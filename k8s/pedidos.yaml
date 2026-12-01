@@ -1,0 +1,7 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P1: Deployment e Service pedidos, namespace restaurante, porta HTTP 8000.
+# Uma réplica, estratégia Recreate e um processo de aplicação.
+# Imagem construída com services/pedidos/Dockerfile e contexto na raiz.
+# ConfigMap: CARDAPIO_GRPC_TARGET e COZINHA_URL.
+# Secret: PEDIDOS_DATABASE_URL como DATABASE_URL; JWT_SECRET, INTERNAL_SERVICE_TOKEN, AMQP_URL.
+# Probes /health e /ready conforme guia; falha do broker não deve impedir consultas.

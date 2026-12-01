@@ -1,0 +1,6 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P3: Deployment e Service cardapio, namespace restaurante.
+# Portas internas HTTP 8000 e gRPC 50051; uma réplica e estratégia Recreate.
+# Imagem construída com services/cardapio/Dockerfile e contexto na raiz.
+# Secret: CARDAPIO_DATABASE_URL como DATABASE_URL e JWT_SECRET.
+# Probes /health e /ready; readiness exige banco/schema e servidor gRPC iniciado.

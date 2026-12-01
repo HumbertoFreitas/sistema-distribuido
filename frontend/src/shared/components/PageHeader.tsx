@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ArrowLeft } from "lucide-react";
-import { IconActionButton } from "./ui/IconActionButton";
+import { IconActionButton } from "./IconActionButton";
 
 export interface PageHeaderProps {
   title: string;

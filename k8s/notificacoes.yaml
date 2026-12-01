@@ -1,0 +1,7 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# P2: Deployment e Service notificacoes, namespace restaurante, porta HTTP/Socket.IO 3001.
+# Uma réplica, estratégia Recreate e um processo de aplicação.
+# Imagem construída com services/notificacoes/Dockerfile e contexto na raiz.
+# ConfigMap: SOCKET_ALLOWED_ORIGIN; Secret: JWT_SECRET e AMQP_URL.
+# Probes /health e /ready; readiness exige consumidor conectado.
+# Exposição local prevista: port-forward 3001:3001.

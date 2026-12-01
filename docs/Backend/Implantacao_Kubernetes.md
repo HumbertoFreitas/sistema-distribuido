@@ -2,6 +2,8 @@
 
 **Decisão confirmada:** Kubernetes. Minikube local é a proposta de ambiente; comandos abaixo são roteiro a executar quando o repositório e manifests existirem, não evidência de implantação. P3 coordena; cada integrante entrega as imagens/manifests de seus serviços.
 
+**Estado dos arquivos de preparação:** os Dockerfiles, YAMLs em `k8s/`, bootstrap PostgreSQL, configuração RabbitMQ e `scripts/preparar-secrets.ps1` existem somente com comentários orientativos. `k8s/secret.example.yaml` lista chaves sem credenciais. Ainda não há manifests aplicáveis nem implantação executável; o roteiro abaixo depende de implementar esses arquivos.
+
 ## 1. Organização proposta do repositório
 
 ```text
@@ -18,7 +20,9 @@ restaurante/
 │       │   ├── garcom/                       # P1
 │       │   └── cozinha/                      # P2
 │       └── shared/                          # Código transversal
-│           ├── components/ui/, layouts/      # P3
+│           ├── components/                  # P3: componentes próprios, PascalCase
+│           │   └── ui/                      # Primitivas geradas pelo shadcn/Base UI
+│           ├── layouts/                     # P3
 │           ├── contexts/AuthContext.tsx, routes/ProtectedRoute.tsx  # P3
 │           ├── lib/utils.ts, hooks/, styles/index.css  # P3
 │           ├── types/                        # P3, exceto alertas.ts (P2)
@@ -37,6 +41,7 @@ restaurante/
 ├── k8s/                        # manifests reais a implementar
 │   ├── namespace.yaml
 │   ├── configmap.yaml
+│   ├── secret.example.yaml      # nomes de chaves, sem valores
 │   ├── postgres.yaml
 │   ├── rabbitmq.yaml
 │   ├── pedidos.yaml
@@ -45,13 +50,15 @@ restaurante/
 │   ├── cardapio.yaml
 │   └── gateway.yaml
 ├── scripts/
-│   └── preparar-secrets.sh      # P3: script local a implementar, sem valores secretos
+│   └── preparar-secrets.ps1     # P3: preparação PowerShell, ainda sem comandos
 └── README.md
 ```
 
-Cada serviço tem Dockerfile, dependências fixadas, porta documentada e endpoints `/health` e `/ready`. Usar contexto de build na raiz, pois Pedidos/Cardápio precisam do proto e Gateway do frontend. Gerar stubs na imagem a partir de `docs/API/cardapio.proto`. Gateway inclui o build `frontend/dist` na imagem (ver §1.1), não executa Vite no cluster. Manifests de serviços têm Deployment + Service; PostgreSQL e RabbitMQ usam PVC e uma réplica. Todos os Deployments usam `strategy.type: Recreate` e uma réplica (sem pods concorrentes em rollout); Pedidos/Cozinha executam um único processo de aplicação (um worker), pois o laço de outbox usa lock local. Notificações também mantém um processo/sala em memória. Atualizações podem causar breve indisponibilidade, registrada em CT-13. ConfigMap sem segredo; Secret criado localmente, não commitado. Inicialização cria bancos lógicos/usuários e tabelas, seed reproduzível e idempotente; não apagar dados durante restart. P3 prepara o bootstrap dos três bancos e usuários; P1/P2/P3 mantêm schemas e seeds de seus próprios serviços. O script de bootstrap inicial do PostgreSQL não substitui migração em PVC já existente.
+Cada serviço deverá ter Dockerfile, dependências fixadas, porta documentada e endpoints `/health` e `/ready`. Dockerfiles e manifests serão criados com a implementação dos serviços e validados antes de declarar implantação disponível. Usar contexto de build na raiz, pois Pedidos/Cardápio precisam do proto e Gateway do frontend. Gerar stubs na imagem a partir de `docs/API/cardapio.proto`. Gateway inclui o build `frontend/dist` na imagem (ver §1.1), não executa Vite no cluster. Manifests de serviços têm Deployment + Service; PostgreSQL e RabbitMQ usam PVC e uma réplica. Todos os Deployments usam `strategy.type: Recreate` e uma réplica (sem pods concorrentes em rollout); Pedidos/Cozinha executam um único processo de aplicação (um worker), pois o laço de outbox usa lock local. Notificações também mantém um processo/sala em memória. Atualizações podem causar breve indisponibilidade, registrada em CT-13. ConfigMap sem segredo; Secret criado localmente, não commitado. Inicialização cria bancos lógicos/usuários e tabelas, seed reproduzível e idempotente; não apagar dados durante restart. P3 prepara o bootstrap dos três bancos e usuários; P1/P2/P3 mantêm schemas e seeds de seus próprios serviços. O script de bootstrap inicial do PostgreSQL não substitui migração em PVC já existente.
 
 ### 1.1. Build e entrega da SPA (P3)
+
+`frontend/qa/` é versionado para reprodução dos testes, mas sua página não é uma entrada de produção. O build atual usa `frontend/index.html`; manter as entradas de QA fora da configuração de build do produto. QA precisa estar disponível no estágio de verificação enquanto `tsconfig.qa.json` integrar o typecheck. Na imagem final, copiar apenas o conteúdo gerado em `frontend/dist/` e os arquivos necessários do Gateway, sem servir `qa/`, fontes ou `prototipos/` como diretórios estáticos. O `.gitignore` não controla as entradas do Vite nem o conteúdo da imagem. Classes utilitárias usadas em QA podem ser detectadas pelo Tailwind; isso não publica a página de QA.
 
 O Dockerfile `services/gateway/Dockerfile` usa contexto raiz e múltiplos estágios: estágio Node compatível com o lockfile, copiar `frontend/package.json` e `frontend/package-lock.json`, executar `npm ci`, copiar código/configuração do frontend, executar `npm run typecheck` e `npm run build`; copiar `frontend/dist/` para diretório estático da imagem final do Gateway. Compilar também o Gateway TypeScript com suas dependências fixadas; imagem final executa o Gateway, não `vite dev`/`vite preview`. Usar a versão Node LTS acordada; não declarar um Dockerfile ou versão já testada neste documento. Incluir a dependência de serviço de estáticos Fastify compatível com sua versão. `.dockerignore` deve excluir node_modules, builds locais (incluindo frontend/dist), .git, caches e arquivos privados, mas incluir lockfiles, componentes gerados, fontes e proto. Não copiar `.env` com segredos nem injetar Secret em variáveis `VITE_*` (são públicas no bundle).
 

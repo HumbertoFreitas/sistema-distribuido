@@ -1,0 +1,9 @@
+# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
+# Definir ConfigMap restaurante-config no namespace restaurante, sem segredos.
+# PEDIDOS_URL: http://pedidos:8000
+# CARDAPIO_URL: http://cardapio:8000
+# COZINHA_URL: http://cozinha:8000
+# CARDAPIO_GRPC_TARGET: cardapio:50051
+# SOCKET_ALLOWED_ORIGIN: http://localhost:8080
+# SOCKET_PUBLIC_URL: http://localhost:3001
+# DSNs, tokens, senhas e hashes pertencem ao Secret, conforme o guia.
