@@ -16,5 +16,7 @@ Assuma exclusivamente P2 conforme `AGENTS.md` e `../Requisitos/13-status.md`. Le
 ## Validação
 RF06/07/08/09/10/11; CT-04/05/06/07/09/12/14, mais CT-01/11/13/15 em conjunto. Verificar dois garçons, alerta direcionado, duplicata AMQP, corrida remoção/início, transições inválidas e retomada após falha. Não afirmar garantia de alerta offline.
 
+**Recuperação operacional concluída no recorte Docker P2:** queda/retorno do broker com serviços ligados e SIGKILL/reinício da Cozinha, com e sem outbox pendente. [Evidência e comando de reprodução](../Backend/evidencias/P2-recuperacao.md). Não substitui CT-13 completo em Kubernetes nem validação integrada P1/P3.
+
 ## Limites
 Não implementar regras da comanda, servidor gRPC, autenticação central ou Gateway. Não acessar tabelas de Pedidos. Coordenar alterações do esquema de eventos com P1/P3. Não mudar infraestrutura global por iniciativa própria.

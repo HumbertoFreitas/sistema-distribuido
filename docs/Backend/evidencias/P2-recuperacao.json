@@ -1,0 +1,138 @@
+{
+  "execucao": "9efc1b620e75",
+  "iniciadoEm": "2026-12-01T15:26:08.681Z",
+  "ambiente": "Docker local descartável",
+  "cenarios": [
+    {
+      "nome": "RabbitMQ parado/restabelecido com serviços e sockets ligados",
+      "resultado": "aprovado",
+      "duracaoMs": 29740,
+      "eventosPendentesRecuperados": [
+        {
+          "eventId": "e572a98e-af57-4284-bdde-4efa9c3271c2",
+          "loteId": "4defea7e-666f-48d0-bd51-d642c2e29c0f",
+          "versao": 1
+        },
+        {
+          "eventId": "7960bf00-6752-45b5-a3f4-367ff7aaa5af",
+          "loteId": "4defea7e-666f-48d0-bd51-d642c2e29c0f",
+          "versao": 2
+        },
+        {
+          "eventId": "3a6edde2-ed51-448a-b721-c80794f71c30",
+          "loteId": "4defea7e-666f-48d0-bd51-d642c2e29c0f",
+          "versao": 3
+        },
+        {
+          "eventId": "444728ca-f15a-4740-b4ce-d4382495faaf",
+          "loteId": "ae194010-2d87-429e-9d0b-2b083b90b9be",
+          "versao": 1
+        },
+        {
+          "eventId": "7eb0ad40-b68d-4826-a7d8-05f782ac6969",
+          "loteId": "ae194010-2d87-429e-9d0b-2b083b90b9be",
+          "versao": 2
+        }
+      ],
+      "mensagensDuraveisAnteriores": 2,
+      "recuperacaoMs": 8784,
+      "semRepeticaoHttp": true,
+      "servicosNaoReiniciados": true,
+      "socketsMantidos": true,
+      "novoLoteRecebido": true
+    },
+    {
+      "nome": "SIGKILL da Cozinha com broker disponível preserva fila e consumo",
+      "resultado": "aprovado",
+      "duracaoMs": 3234,
+      "filaPreservada": true,
+      "retiradaPreservada": true,
+      "bancoNaoReiniciado": true,
+      "consumoDeFilaOffline": true,
+      "duplicatasSemReset": true,
+      "exitCodeDoCrash": 137,
+      "indisponibilidadeObservadaMs": 2434
+    },
+    {
+      "nome": "SIGKILL com outbox pendente preserva identidades e recupera automaticamente",
+      "resultado": "aprovado",
+      "duracaoMs": 30014,
+      "eventosPreservados": [
+        {
+          "eventId": "8a6ef3d2-f38e-403f-acfb-a8f2789780f5",
+          "loteId": "4113e3da-afc6-47dc-9921-192888858888",
+          "versao": 3
+        },
+        {
+          "eventId": "29357462-b589-4a58-87f6-d7cb7b8b366a",
+          "loteId": "531e6938-847f-4ee5-8052-30153fd3e9b4",
+          "versao": 1
+        },
+        {
+          "eventId": "b0232799-127e-49a8-bfcd-88859525bdd1",
+          "loteId": "531e6938-847f-4ee5-8052-30153fd3e9b4",
+          "versao": 2
+        },
+        {
+          "eventId": "53f265e5-0055-44cf-835c-bd85a7b162e4",
+          "loteId": "a46910c5-ac68-4332-95f7-b1117b0a95fb",
+          "versao": 1
+        },
+        {
+          "eventId": "a8a72d41-ffbb-457d-8325-d248c15dbe13",
+          "loteId": "a46910c5-ac68-4332-95f7-b1117b0a95fb",
+          "versao": 2
+        }
+      ],
+      "snapshotsEOutboxIguaisAposCrash": true,
+      "readinessSemBroker": true,
+      "cancelamentoPreservado": true,
+      "semRepeticaoHttpParaRecuperar": true,
+      "repeticaoIdempotenteAposRecuperacao": true,
+      "alertasDirecionados": true,
+      "partidaSemBrokerMs": 1858
+    }
+  ],
+  "portasPublicadas": [
+    {
+      "servico": "cozinha",
+      "porta": 60066
+    },
+    {
+      "servico": "notificacoes",
+      "porta": 60068
+    },
+    {
+      "servico": "broker",
+      "porta": 60065
+    },
+    {
+      "servico": "broker",
+      "porta": 54929
+    },
+    {
+      "servico": "cozinha",
+      "porta": 54940
+    },
+    {
+      "servico": "cozinha",
+      "porta": 54958
+    },
+    {
+      "servico": "broker",
+      "porta": 54969
+    }
+  ],
+  "docker": "29.9.3",
+  "imagens": {
+    "cozinha": "sha256:378a75290ea9ff8775c44ced25fb0d932b6c72bab3879386bde4a3e720ee1c2d",
+    "notificacoes": "sha256:54888a17cc9799ea535a06b25ff850329e8ac2df192025cf261ef9a10ec7573f"
+  },
+  "volumes": [
+    "p2-recuperacao-9efc1b620e75-postgres-data",
+    "p2-recuperacao-9efc1b620e75-rabbit-data"
+  ],
+  "limpeza": "recursos exclusivos removidos",
+  "resultado": "aprovado",
+  "encerradoEm": "2026-12-01T15:27:34.875Z"
+}

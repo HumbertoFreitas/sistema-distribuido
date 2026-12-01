@@ -58,3 +58,11 @@ npm.cmd run test:imagens
 O teste usa fixtures para JWT/publicação inicial; não é login no Gateway nem serviço Pedidos implementado. Executar separadamente de `npm test`, evitando consumidores concorrentes nas mesmas filas. Não modifica Kubernetes. O dry-run no contexto minikube falhou por API local indisponível; nenhuma implantação/validação pelo cluster é declarada. Namespace, ConfigMap, Secrets e infraestrutura comuns continuam dependências P3.
 
 Referências de implementação: [origem WebSocket](https://socket.io/docs/v4/handling-cors/), [middleware Socket.IO](https://socket.io/docs/v4/middlewares/) e [ACK AMQP](https://amqp-node.github.io/amqplib/channel_api.html).
+
+## Recuperação operacional P2
+
+Os cenários de queda/retorno real do RabbitMQ e SIGKILL/reinício da Cozinha foram aprovados com os serviços reais, incluindo outbox pendente e alertas direcionados. Evidências, limites e tempos no [relatório de recuperação](../../docs/Backend/evidencias/P2-recuperacao.md).
+
+Com Docker local e dependências deste serviço instaladas, executar `npm.cmd run test:recuperacao`. A suíte prepara suas próprias imagens, rede, volumes, contêineres, portas e credenciais efêmeras; não precisa das variáveis dos outros testes. Faz injeção de falhas somente nos recursos exclusivos da execução e os remove após conferir propriedade. Não usa o broker/banco da equipe e não aplica cluster. O relatório JSON sanitizado fica em `test-results/p2-recuperacao/` na raiz.
+
+O teste é separado de `npm test` e de `test:imagens`; não é necessário preparar manualmente contêineres. Portas efêmeras são relidas após cada start para suportar a reatribuição feita pelo Docker. Não há garantia de alerta offline ou exatamente uma vez.

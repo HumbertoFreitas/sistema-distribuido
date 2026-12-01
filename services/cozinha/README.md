@@ -83,4 +83,10 @@ Construção Linux e readiness reais aprovadas em 01/12/2026. A imagem foi exerc
 
 O contexto minikube existe, mas sua API local estava indisponível; dry-run não conseguiu baixar OpenAPI. Manifests preparados, sem validação pelo cluster/aplicação. P3 ainda deve entregar namespace, infraestrutura, ConfigMap/Secrets e carregar imagens no Minikube antes da integração.
 
+## Recuperação e persistência após crash
+
+[Ensaio operacional P2 aprovado](../../docs/Backend/evidencias/P2-recuperacao.md): retorno automático após queda real do RabbitMQ com os serviços ligados e preservação de fila/itens/versões/outbox após SIGKILL da Cozinha, inclusive com broker indisponível durante a partida. Os eventos mantiveram seus IDs, timestamps e payloads; o retry drenou pendências sem repetir HTTP. Banco e Notificações não foram reiniciados para mascarar as falhas.
+
+Reprodução em um comando na pasta `services/notificacoes/`: `npm.cmd run test:recuperacao`. A suíte constrói ambas imagens e gerencia recursos Docker exclusivos/descartáveis com proteção por nome e label, sem variáveis de demonstração. O resultado é o recorte P2 em Docker; não conclui a implantação Kubernetes ou o fluxo P1/P3.
+
 Persistência segue o [contexto transacional do Psycopg](https://www.psycopg.org/psycopg3/docs/basic/transactions.html) e o [lock de linha do PostgreSQL](https://www.postgresql.org/docs/16/explicit-locking.html); transações terminam antes da futura comunicação com o broker.

@@ -150,8 +150,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RNF03, SD01, SD03, SD04 |
 | Passos | Instalar no cluster limpo pelo README, construir imagem Gateway com build Vite e dependências npm fixadas; kubectl get pods,svc,pvc; reiniciar pod de Pedidos/Cozinha; consultar registros; repetir fluxo; verificar persistência do catálogo e da fila, identidade do broker e impedimento de acesso de cada usuário aos outros dois bancos de domínio. |
 | Esperado | Serviços e PVC prontos; dados persistidos; comunicação volta após restart; anotar downtime. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | [Recorte P2 em Docker aprovado](../Backend/evidencias/P2-recuperacao.md): SIGKILL/reinício de Cozinha preservou fila, retiradas, cancelamento e outbox, inclusive sem broker na partida; tempos registrados. Kubernetes/PVCs, demais serviços e segregação entre bancos ainda não executados neste CT. |
+| Situação | Parcial — recuperação P2 em Docker aprovada; CT integrado Kubernetes pendente |
 
 ### CT-14: Falhas e reentrega
 
@@ -161,8 +161,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | SD02, SD04 |
 | Passos | Interromper broker em ambiente de teste; confirmar lote; restabelecer broker e verificar retomada automática sem retry; repetir com mesmo ID; enviar duplicata e evento de versão anterior. Repetir falha na publicação de pronto após commit e verificar recuperação; entregar um snapshot mais recente antes do anterior, verificar que snapshots incompletos ou que alterem IDs/campos imutáveis não são aplicados; simular timeout HTTP na confirmação, repetir mesmo loteId, confirmar que não reenvia novos itens; verificar 503 de retirada interna após commit e reconciliação; simular resposta perdida de inclusão de item, confirmar que a interface Axios não repete POST automaticamente e reconsulta a comanda; confirmar que respostas REST antigas não sobrescrevem estado após mutação ou troca de sessão. |
 | Esperado | 503 informa commit local/publicação pendente; retry periódico recupera com mesmo eventId; uma entrada lógica, nenhuma regressão, snapshots inválidos rejeitados, nenhuma nova versão em retry, convergência após broker retornar. |
-| Obtido / evidência | A preencher após execução |
-| Situação | Não executado |
+| Obtido / evidência | [Recuperação operacional P2 aprovada](../Backend/evidencias/P2-recuperacao.md): queda/retorno real de RabbitMQ com serviços ligados, 503 após commit, múltiplos eventos pendentes, retomada sem novo HTTP, identidade/ordem estáveis, duplicatas e alertas direcionados. Confirmação/projeção e demais cenários de Pedidos/P1 continuam pendentes. |
+| Situação | Parcial — recorte de Cozinha/Notificações aprovado; CT integrado P1/P2 pendente |
 
 ### CT-15: Evidência de mecanismos
 
