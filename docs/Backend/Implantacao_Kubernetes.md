@@ -1,8 +1,8 @@
 # Implantação Kubernetes
 
-**Decisão confirmada:** Kubernetes. Minikube local é a proposta de ambiente; comandos abaixo são roteiro a executar quando o repositório e manifests existirem, não evidência de implantação. P3 coordena; cada integrante entrega as imagens/manifests de seus serviços.
+**Decisão confirmada:** Kubernetes. Infraestrutura P3 e serviços P2 foram executados no Minikube local; evidências [P3](evidencias/P3-implantacao.md) e [P2](evidencias/P2-kubernetes.md). P3 coordena; cada integrante mantém as imagens/manifests de seus serviços. A execução parcial não conclui os CTs completos.
 
-**Estado dos arquivos:** P2 entregou Dockerfiles executáveis de Cozinha/Notificações e seus Deployments/Services. As imagens foram construídas e testadas localmente; dry-run Kubernetes falhou porque a API do contexto minikube estava indisponível. Os demais Dockerfiles/manifests, bootstrap PostgreSQL, configuração RabbitMQ e `scripts/preparar-secrets.ps1` continuam preparações comentadas. `k8s/secret.example.yaml` lista chaves sem credenciais. Ainda não há implantação completa executável; o roteiro depende da infraestrutura comum e demais serviços.
+**Estado dos arquivos:** Dockerfiles/manifests de Cardápio, Gateway, Cozinha e Notificações, infraestrutura PostgreSQL/RabbitMQ com PVCs, bootstrap e preparação privada de Secrets estão implementados. `scripts/implantar-minikube.ps1` constrói/carrega os quatro serviços, aplica a infraestrutura e aguarda rollouts. `k8s/secret.example.yaml` contém somente chaves sem credenciais. Pedidos ainda é placeholder e é ignorado explicitamente; o fluxo completo depende de P1.
 
 ## 1. Organização proposta do repositório
 
@@ -38,7 +38,7 @@ restaurante/
 ├── AGENTS.md
 ├── docs/                       # inclui API/cardapio.proto (fonte única)
 ├── .dockerignore                # excluir segredos, .git e caches; preservar frontend e proto
-├── k8s/                        # manifests reais a implementar
+├── k8s/                        # manifests executáveis; pedidos ainda placeholder
 │   ├── namespace.yaml
 │   ├── configmap.yaml
 │   ├── secret.example.yaml      # nomes de chaves, sem valores
@@ -50,7 +50,8 @@ restaurante/
 │   ├── cardapio.yaml
 │   └── gateway.yaml
 ├── scripts/
-│   └── preparar-secrets.ps1     # P3: preparação PowerShell, ainda sem comandos
+│   ├── preparar-secrets.ps1     # P3: criação privada e proteção de credenciais existentes
+│   └── implantar-minikube.ps1   # build/load dos quatro serviços e aplicação local
 └── README.md
 ```
 
@@ -117,38 +118,20 @@ P3 implementa `scripts/preparar-secrets.sh` ou equivalente documentado, que lê 
 
 `/health` retorna 200 com `{"status":"ok"}` se o processo responde; não verifica broker/banco. `/ready` retorna 200 com mesmo corpo quando o serviço está inicializado e pode aceitar consultas; 503 com `{"status":"not_ready"}` caso contrário. Pedidos/Cozinha exigem banco e schema prontos; Cardápio também exige servidor gRPC iniciado; Notificações exige consumidor conectado e Gateway configuração de auth carregada. Pedidos/Cozinha continuam disponíveis para consultas e respostas 503 de publicação pendente durante indisponibilidade de AMQP (não remover readiness só por broker indisponível). Gateway não depende de todos upstreams para ficar pronto; repassa 503 por rota afetada. Usar retry de conexão inicial, probes do PostgreSQL/RabbitMQ e logs. Readiness do PostgreSQL deve verificar conexão TCP ao servidor definitivo, após bootstrap (não apenas socket Unix do servidor temporário de inicialização); a disponibilidade de cada banco/schema é conferida pelo respectivo serviço de domínio. Readiness do RabbitMQ deve verificar que o nó aceita conexões AMQP. Não depender da ordem de inicialização do Kubernetes.
 
-## 3. Roteiro proposto de execução
+## 3. Roteiro de execução local
 
-Pré-condições: Docker, kubectl, Minikube e manifests implementados; ajustar nomes e versões conforme repositório. Comandos ilustram sequência, ainda não testados.
+Pré-condições: Docker, kubectl e Minikube disponíveis; dependências de Gateway instaladas para gerar hashes no script privado. Contexto `minikube`, namespace `restaurante`. Não alterar PVCs/Secrets existentes para contornar falhas.
 
-```bash
-minikube start
+```powershell
+minikube start --driver=docker
 kubectl apply -f k8s/namespace.yaml
-# Criar Secrets reais no namespace com o script privado, após implementado:
-# bash scripts/preparar-secrets.sh
-# Construir imagens com tags fixas e carregá-las no Minikube (por exemplo):
-# Executar a partir da raiz, após criar Dockerfiles reais.
-for svc in pedidos cozinha notificacoes cardapio gateway; do
-  docker build -f "services/$svc/Dockerfile" -t "restaurante-$svc:local" . || exit 1
-  minikube image load "restaurante-$svc:local" || exit 1
-done
-# Ao reconstruir, preferir uma nova tag, carregar no Minikube e atualizar a imagem do Deployment.
-# Manifests locais devem usar as tags carregadas e imagePullPolicy: IfNotPresent.
-# Se reutilizar :local, garantir atualização da imagem no Minikube e reinício do Deployment;
-# preferir nova tag para evitar executar imagem antiga.
-kubectl apply -f k8s/configmap.yaml
-kubectl apply -f k8s/postgres.yaml -f k8s/rabbitmq.yaml
-kubectl -n restaurante rollout status deployment/postgres
-kubectl -n restaurante rollout status deployment/rabbitmq
-kubectl apply -f k8s/pedidos.yaml -f k8s/cardapio.yaml -f k8s/cozinha.yaml
-kubectl apply -f k8s/notificacoes.yaml -f k8s/gateway.yaml
-kubectl -n restaurante get pods,svc,pvc
-kubectl -n restaurante rollout status deployment/gateway
-kubectl -n restaurante rollout status deployment/pedidos
-kubectl -n restaurante rollout status deployment/cardapio
-kubectl -n restaurante rollout status deployment/cozinha
-kubectl -n restaurante rollout status deployment/notificacoes
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-secrets.ps1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts/implantar-minikube.ps1
 ```
+
+O script de Secrets reutiliza o objeto existente; não gera credenciais novas sobre PVC inicializado. No primeiro preparo, os logins e senhas são fornecidos privadamente pelo operador. O script de implantação gera os ConfigMaps de bootstrap e usa tags `p3` para Cardápio/Gateway e `p2` para Cozinha/Notificações. `-Tag` e `-TagP2` permitem selecionar tags novas; somente a renderização aplicada muda, sem editar manifests. `-SemBuild` exige as quatro imagens já construídas no Docker local, carrega-as no Minikube e não força restart de Deployments com imagem/tag inalterada. Ao reconstruir a mesma tag, executar sem `-SemBuild` para provocar rollout ou selecionar uma tag nova.
+
+A rodada P2 executou builds separados dos quatro serviços e depois `-SemBuild` em cluster vazio; implantação e ensaio real foram aprovados. [Comandos observados, acesso privado e limites](evidencias/P2-kubernetes.md).
 
 Em dois terminais:
 

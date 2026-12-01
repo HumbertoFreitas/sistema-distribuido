@@ -83,6 +83,8 @@ Construção Linux e readiness reais aprovadas em 01/12/2026. A imagem foi exerc
 
 O contexto minikube existe, mas sua API local estava indisponível; dry-run não conseguiu baixar OpenAPI. Manifests preparados, sem validação pelo cluster/aplicação. P3 ainda deve entregar namespace, infraestrutura, ConfigMap/Secrets e carregar imagens no Minikube antes da integração.
 
+Atualização de 01/12/2026 após entrega da infraestrutura P3: Cozinha e Notificações foram implantadas e validadas no Minikube junto a Gateway, Cardápio, PostgreSQL e RabbitMQ. O painel executou preparo real pelo Gateway; snapshot completo preservado após restart de Cozinha e PostgreSQL, com os mesmos PVCs. Imagens/manifests próprios foram compatíveis com a configuração comum. [Evidência e reprodução P2 no cluster](../../docs/Backend/evidencias/P2-kubernetes.md). O registro anterior descreve a tentativa inicial; Pedidos e aceite completo continuam pendentes.
+
 ## Recuperação e persistência após crash
 
 [Ensaio operacional P2 aprovado](../../docs/Backend/evidencias/P2-recuperacao.md): retorno automático após queda real do RabbitMQ com os serviços ligados e preservação de fila/itens/versões/outbox após SIGKILL da Cozinha, inclusive com broker indisponível durante a partida. Os eventos mantiveram seus IDs, timestamps e payloads; o retry drenou pendências sem repetir HTTP. Banco e Notificações não foram reiniciados para mascarar as falhas.

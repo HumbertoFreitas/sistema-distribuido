@@ -53,4 +53,6 @@ Integração P2/P3 em 01/12/2026: quatro cenários adicionais de composição ap
 
 Limites: o produtor `pedido.criado` permanece fixture de teste; Pedidos/P1, entrega/fechamento e Kubernetes não foram exercitados. Leitor de tela, Firefox, Safari e dispositivo físico não foram testados. O resultado não encerra os CTs completos nem ratifica acordos da equipe.
 
+Incremento posterior: [painel validado no Minikube](../../../../docs/Backend/evidencias/P2-kubernetes.md), com SPA no pod Gateway, AMQP/Socket.IO entre pods e persistência após reinícios de Cozinha/PostgreSQL. A interface local pode ser acessada pelo port-forward em `http://localhost:8080`; credenciais privadas do ambiente são necessárias. Os limites de P1/entrega/fechamento e aceite completo permanecem.
+
 Referências: [cleanup e respostas obsoletas em React](https://react.dev/reference/react/useEffect), [cancelamento de leitura](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) e contrato §7.3. Modern Web Guidance `accessibility`: anúncios reservados a mensagens significativas, sem transformar cada polling em uma live region.

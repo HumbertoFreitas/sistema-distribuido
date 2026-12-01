@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "Pod",
+    "nome": "cardapio-697d67874-ptqnb",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/restaurante/cardapio:p3",
+        "id": "sha256:b1e5b13380f6178d3b0e9613ec31b38d1213875ffed5f1eab3b012aa7f5b0205"
+      }
+    ]
+  },
+  {
+    "kind": "Pod",
+    "nome": "cozinha-5c4595ddb4-jjbgh",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/restaurante/cozinha:p2",
+        "id": "sha256:37519a545513362b24072e7d00453489ea9fd4f7b2ff9cf3d798d8c6c05530fa"
+      }
+    ]
+  },
+  {
+    "kind": "Pod",
+    "nome": "gateway-67f9db784f-92tpq",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/restaurante/gateway:p3",
+        "id": "sha256:b61fef3657c92bb0d3fff6ee6409f86962a73072e6cd4fadafda995b00829e1d"
+      }
+    ]
+  },
+  {
+    "kind": "Pod",
+    "nome": "notificacoes-5cdf86796f-6jr7v",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/restaurante/notificacoes:p2",
+        "id": "sha256:56e1d0f9506774cd8ff96a027eb742dcf424f54e97fce306b4ebe38c20460ecf"
+      }
+    ]
+  },
+  {
+    "kind": "Pod",
+    "nome": "postgres-697c8495cc-k5pd4",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/library/postgres:16-alpine",
+        "id": "docker.io/library/postgres@sha256:f2f98726820d0342055351c6e9d36e705f5bfffb3dd53ff556325114b08afb6d"
+      }
+    ]
+  },
+  {
+    "kind": "Pod",
+    "nome": "rabbitmq-7b9c469bb5-9b8kq",
+    "fase": "Running",
+    "ready": "True",
+    "imagens": [
+      {
+        "imagem": "docker.io/library/rabbitmq:4.2-alpine",
+        "id": "docker.io/library/rabbitmq@sha256:52c3a072f9c02b40b95cbd1e5a938f1685eee16d0b8d14aee71d559341bf8a7e"
+      }
+    ]
+  },
+  {
+    "kind": "Service",
+    "nome": "cardapio"
+  },
+  {
+    "kind": "Service",
+    "nome": "cozinha"
+  },
+  {
+    "kind": "Service",
+    "nome": "gateway"
+  },
+  {
+    "kind": "Service",
+    "nome": "notificacoes"
+  },
+  {
+    "kind": "Service",
+    "nome": "postgres"
+  },
+  {
+    "kind": "Service",
+    "nome": "rabbitmq"
+  },
+  {
+    "kind": "PersistentVolumeClaim",
+    "nome": "postgres-data",
+    "fase": "Bound",
+    "uid": "648d0a44-b9cd-49f7-9887-db10ccd7b477"
+  },
+  {
+    "kind": "PersistentVolumeClaim",
+    "nome": "rabbitmq-data",
+    "fase": "Bound",
+    "uid": "065dd622-ea64-4235-beb3-1b0410702baa"
+  }
+]

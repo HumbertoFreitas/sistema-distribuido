@@ -1,0 +1,14 @@
+{
+  "resultado": "aprovado",
+  "ambiente": "Minikube local; todos os servicos exercitados em pods",
+  "verificacoes": [
+    "seis servicos Ready e dois PVCs Bound",
+    "SPA do pod Gateway: login, /me, reload direto e fila via AMQP entre pods",
+    "preparo via Gateway e alerta Socket.IO apenas ao responsavel com JWT real",
+    "snapshot completo preservado apos restart cozinha",
+    "snapshot completo preservado apos restart postgres",
+    "mesmos PVCs Bound preservados sem exclusao de dados",
+    "360px sem overflow, sem erros JavaScript e logout limpa sessao"
+  ],
+  "limites": "Produtor pedido.criado e clientes garcom sao fixtures; sem Pedidos/P1, entrega ou fechamento. Recursos e lote de teste mantidos para inspecao local."
+}

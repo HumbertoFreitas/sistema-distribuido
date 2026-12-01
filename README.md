@@ -4,7 +4,7 @@ Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação
 
 Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P2 — Cozinha e Notificações: Humberto.** P1 e P3 ainda aguardam atribuição nominal.
 
-**Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado. As branches P3 de Cardápio, Gateway, base autenticada e gerência foram incorporadas à main. O [painel React da Cozinha](frontend/src/features/cozinha/README.md) está conectado à sessão/API P3 e teve [fluxo pelo Gateway validado com serviços reais](docs/Backend/evidencias/P2-integracao-gateway.md). Pedidos/garçom e implantação Kubernetes permanecem pendentes; nenhum CT completo do sistema é declarado concluído.
+**Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado. As branches P3 de Cardápio, Gateway, base autenticada, gerência e infraestrutura foram incorporadas à main. O [painel React da Cozinha](frontend/src/features/cozinha/README.md) está conectado à sessão/API P3 e teve [fluxo pelo Gateway validado com serviços reais](docs/Backend/evidencias/P2-integracao-gateway.md). [P2 também foi validado no Minikube](docs/Backend/evidencias/P2-kubernetes.md), incluindo alertas e persistência após reinícios. Pedidos/garçom e aceite completo do sistema permanecem pendentes.
 
 ## Organização
 
@@ -131,6 +131,8 @@ Ambiente validado: Windows/PowerShell, Docker **29.4.0**, Minikube **v1.39.0** (
    ```
 
 Evidências reais de build, rollout, isolamento PostgreSQL, persistência pós-restart, REST e gRPC estão em [docs/Backend/evidencias/P3-implantacao.md](docs/Backend/evidencias/P3-implantacao.md).
+
+A implantação agora constrói/carrega também Cozinha e Notificações (`-TagP2 p2`, padrão), além de Cardápio/Gateway (`-Tag p3`). [Validação P2 no cluster e acesso ao painel](docs/Backend/evidencias/P2-kubernetes.md): seis pods Ready, dois PVCs Bound, preparo/alertas e snapshot preservado após restart de Cozinha/PostgreSQL. Para Socket.IO local, manter também `kubectl --context=minikube -n restaurante port-forward svc/notificacoes 3001:3001` em outro terminal. Logins/senhas são os configurados privadamente no ambiente, sem senha pública/padrão.
 
 ## Orientação para agentes de desenvolvimento
 
