@@ -1,4 +1,6 @@
-// Ponto de composição das futuras rotas; telas e sessão ainda não implementadas.
+import { AppProviders } from "@/composition/AppProviders";
+import { AppRoutes } from "@/composition/AppRoutes";
+
 export default function App() {
-  return null
+  return <AppProviders><AppRoutes /></AppProviders>;
 }
