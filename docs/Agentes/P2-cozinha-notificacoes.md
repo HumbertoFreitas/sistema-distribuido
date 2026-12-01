@@ -2,7 +2,7 @@
 
 **Responsável confirmado:** José Humberto Clemente Freitas Filho (Humberto).
 
-**Implementação iniciada:** domínio, PostgreSQL, API autenticada e RabbitMQ com retry em `services/cozinha/`. Ver [execução e evidências](../../services/cozinha/README.md). Próximos incrementos: Notificações/cliente Socket.IO e painel da cozinha. Dockerfiles e manifests ainda são preparações comentadas.
+**Implementação iniciada:** domínio, PostgreSQL, API autenticada e RabbitMQ com retry em [Cozinha](../../services/cozinha/README.md); servidor de [Notificações e cliente Socket.IO](../../services/notificacoes/README.md) testados localmente. Painel da cozinha e integração das telas seguem pendentes. Dockerfiles e manifests ainda são preparações comentadas.
 
 Assuma exclusivamente P2 conforme `AGENTS.md` e `../Requisitos/13-status.md`. Leia os contratos REST/AMQP/Socket.IO, regras, dados, fluxos, ADRs e testes antes de editar. Inspecione o código existente.
 

@@ -6,7 +6,7 @@
 |---|---|---|---|
 | Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
 | Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Domínio, PostgreSQL, API autenticada e RabbitMQ implementados; 30 testes locais aprovados. Painel, imagens/manifests e integração P1/P3 pendentes |
-| Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Estrutura e dependências preparadas; implementação pendente |
+| Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
 | Gateway | P3 | Autenticação, roteamento e build SPA, frontend comum/gerência | A verificar |
 | Kubernetes | P3 coordena; cada dono entrega seus arquivos | Deployments, Services, PVCs, bootstrap privado de Secrets/configuração e execução real | A verificar |
@@ -46,3 +46,7 @@ Isso cobre partes isoladas de RF06–RF10, RN07/RN08 e CT-04/05/06/14. Os CT com
 ## Segundo incremento P2 — API e AMQP
 
 API da Cozinha e trabalhadores RabbitMQ implementados; 30 testes locais aprovados com HTTP, PostgreSQL e RabbitMQ reais. Verificação inclui JWT/perfis, retirada interna, ACK após commit, confirmação/mandatory, duplicatas, 503 com commit explícito e retomada automática no reinício. Fonte, reprodução e limites em `services/cozinha/README.md`. Não conclui CTs integrados P1/P3, Socket.IO ou Kubernetes.
+
+## Terceiro incremento P2 — Notificações e cliente
+
+Servidor Socket.IO/Fastify e consumidor RabbitMQ implementados, com origem exata, JWT/perfil/expiração e alertas à sala do responsável. Cliente compartilhado implementa assinatura contratual, deduplicação, reconexão e limpeza idempotente. Nove testes locais aprovados, com Socket.IO/RabbitMQ reais e fixture isolada para o cliente; typecheck/build de Notificações e typecheck/lint do frontend aprovados. Evidências e limites em `services/notificacoes/README.md`. Integração das telas P1/P3, painel de cozinha e cluster seguem pendentes.

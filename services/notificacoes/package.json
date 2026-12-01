@@ -3,12 +3,21 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "scripts": {
+    "dev": "tsx src/main.ts",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "test": "tsx --test tests/*.test.ts"
+  },
   "engines": {
     "node": ">=24.15.0 <25",
     "npm": ">=11 <12"
   },
   "dependencies": {
     "@fastify/jwt": "10.2.9",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "amqplib": "2.4.3",
     "fastify": "5.12.8",
     "socket.io": "4.8.4"
@@ -16,6 +25,7 @@
   "devDependencies": {
     "@types/amqplib": "0.10.8",
     "@types/node": "24.19.4",
+    "socket.io-client": "4.8.4",
     "tsx": "4.23.15",
     "typescript": "7.0.2"
   }

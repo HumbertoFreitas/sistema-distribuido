@@ -1,0 +1,44 @@
+# Notificações — P2
+
+Responsável: José Humberto Clemente Freitas Filho. Fastify/TypeScript e Socket.IO, conforme [contrato §§5–7](../../docs/API/Contrato_API.md).
+
+## Implementado
+
+- Consumo de `pedido.pronto` com validação do envelope completo, IDs/UTC/limites/itens, rejeição de inválidas e ACK após tentativa de emissão.
+- Topologia canônica durável, reconexão AMQP com espera de 2 s e readiness dependente do consumidor. Sem banco próprio ou armazenamento de alerta offline.
+- JWT HS256 no handshake: sub UUID, role garcom e exp obrigatórios. Origem exata no handshake WebSocket por `allowRequest`, além do CORS; sala deriva do sub verificado. Expiração desconecta sessões ativas e impede emissão a sockets expirados.
+- Payload Socket.IO reduzido do contrato, sem permitir que o cliente escolha sala. Reentregas podem produzir alertas repetidos com o mesmo eventId; não há garantia de exatamente uma vez.
+- Cliente `frontend/src/shared/services/socket.ts`: assinatura contratual, deduplicação por eventId, callback de conexão/reconexão, limpeza idempotente, conexão própria por montagem e interrupção na expiração/rejeição de autenticação. O cliente não modifica estado de pedidos: P1 deve reconciliar via REST. Decodificação local de exp só limita retries; assinatura/perfil são validados pelo servidor.
+
+## Executar
+
+Na pasta `services/notificacoes/`, Node/npm nas versões fixadas:
+
+```powershell
+npm.cmd ci
+npm.cmd run typecheck
+npm.cmd run build
+# Definir AMQP_URL e JWT_SECRET privadamente no ambiente.
+$env:SOCKET_ALLOWED_ORIGIN = 'http://localhost:8080'
+npm.cmd start
+```
+
+Porta padrão 3001, alterável por `PORT`. Apenas `GET /health` e `GET /ready` são públicos; Socket.IO usa `/socket.io` e transporte websocket. Health não depende do broker; readiness responde 503 enquanto consumidor desconectado. O navegador recebe a URL pública do serviço pela configuração de P3, sem DSN AMQP/segredo no bundle. Encerramento por SIGINT/SIGTERM fecha consumidor e sockets.
+
+## Testes
+
+Instalar também as dependências do frontend para testar seu cliente compartilhado. Usar o RabbitMQ **exclusivo descartável** descrito no [README da Cozinha](../cozinha/README.md); o teste limpa `notificacoes.prontos` e nunca deve usar broker da equipe/demonstração.
+
+```powershell
+$env:NOTIFICACOES_TEST_AMQP_URL = 'amqp://p2teste:p2-teste-descartavel@127.0.0.1:55672/%2F'
+npm.cmd test
+Remove-Item Env:NOTIFICACOES_TEST_AMQP_URL
+```
+
+Sem essa variável, testes de broker são explicitamente pulados; testes do cliente usam fixture Socket.IO local. A fixture testa transporte/limpeza; autenticação/origem são verificadas contra o servidor real, com RabbitMQ real.
+
+Evidência em 01/12/2026: typecheck/build de Notificações e typecheck/lint do frontend aprovados; **9 testes aprovados sem skips**. Incluem dois garçons, tentativa de escolher sala, JWT inválido/perfil/algoritmo/claims, origem inválida/ausente, expiração ativa, rejeição de mensagens inválidas, duplicata, ausência de reprodução offline, deduplicação/limpeza/expiração do cliente e readiness com broker indisponível. Partes locais de RF11/RNF04 e CT-01/07/14/15; não conclui integração com P1/P3, navegador final ou Kubernetes.
+
+P1 ainda precisa integrar `iniciarAlertas` à tela e reconsultar REST. P3 mantém configuração pública e sessão. Painel da Cozinha, imagens/manifests e execução no cluster continuam pendentes.
+
+Referências de implementação: [origem WebSocket](https://socket.io/docs/v4/handling-cors/), [middleware Socket.IO](https://socket.io/docs/v4/middlewares/) e [ACK AMQP](https://amqp-node.github.io/amqplib/channel_api.html).
