@@ -1,5 +1,9 @@
 # Perfil P2 — Cozinha e Notificações
 
+**Responsável confirmado:** José Humberto Clemente Freitas Filho (Humberto).
+
+**Implementação iniciada:** núcleo de preparo, validação de eventos, migração PostgreSQL e repositório transacional em `services/cozinha/`. Ver [execução e evidências](../../services/cozinha/README.md). Próximos incrementos: API/autorização, consumidor/publicador AMQP com retry, Notificações/cliente Socket.IO e painel da cozinha. Dockerfiles e manifests ainda são preparações comentadas.
+
 Assuma exclusivamente P2 conforme `AGENTS.md` e `../Requisitos/13-status.md`. Leia os contratos REST/AMQP/Socket.IO, regras, dados, fluxos, ADRs e testes antes de editar. Inspecione o código existente.
 
 ## Entregáveis

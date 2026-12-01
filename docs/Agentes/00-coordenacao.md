@@ -10,7 +10,7 @@
 
 | Acordo | Baseline documental | Registro de aceite/alteração |
 |---|---|---|
-| Q1 | Funções P1/P2/P3 | A definir nomes |
+| Q1 | Funções P1/P2/P3 | P2: José Humberto Clemente Freitas Filho, confirmado pelo próprio integrante. P1/P3: nomes pendentes |
 | Q2 / ADR-006/009 | Comanda e lotes; retirada confirmada enquanto aguarda | Pendente de ratificação |
 | Q3 / ADR-004/007 | Bancos lógicos separados; outbox simples e retry periódico | Pendente de ratificação |
 | Q4 / ADR-003/010 | Kubernetes confirmado; Minikube e manifests locais | Detalhes a ratificar |
@@ -19,6 +19,8 @@
 Até ratificar, usar a baseline em protótipos/testes locais; não fundir contratos divergentes. Ao alterar acordo, atualizar fonte canônica, testes, diagramas e informar P1/P2/P3. Não reabrir questões já ratificadas.
 
 ## Fundação compartilhada do frontend
+P2 iniciou o núcleo de Cozinha na branch `feat/p2-cozinha-notificacoes`, conforme [status](../Requisitos/13-status.md) e [instruções do serviço](../../services/cozinha/README.md). O incremento local não encerra as ratificações Q2–Q5 nem comprova integração com P1/P3.
+
 Seguir a [organização por features](../../frontend/README.md#organização-por-features): P1 mantém `features/garcom/`, P2 `features/cozinha/`, P3 `features/auth/`, `features/gerente/`, `composition/` e `shared/`, exceto socket/alertas compartilhados de P2. Componentes, hooks, serviços, tipos e testes privados pertencem à respectiva feature. As interfaces de transporte e sessão compartilhadas conservam o contrato §7.3.
 
 A organização interna do frontend foi adotada na [ADR-011](../Requisitos/09-decisoes-arquiteturais.md#adr-011-organização-do-frontend-por-features); isso não preenche a ratificação pendente de Q1–Q5. Features não importam detalhes privados umas das outras; `composition/` integra suas interfaces públicas. Sessão e transportes comuns permanecem em `shared`. Gerados pelo shadcn ficam em `shared/components/ui/` e componentes próprios em `shared/components/`. P3 mantém essa separação e os pontos de composição.
@@ -45,7 +47,7 @@ Modelo de solicitação:
 Não fundir branches com conflitos contratuais não resolvidos. Se algum serviço ainda não existir, testar o contrato localmente com fixture controlada; deixar integração real pendente. Não criar um serviço falso permanente para contornar bloqueio.
 
 ## Aceite integrado e registro
-Executar os CT-01–15 de `../Requisitos/10-testes.md` conforme aplicabilidade, incluindo CT-13 (cluster) e CT-15 (protocolos). P3 coordena a execução integrada, mas cada responsável corrige seu domínio e fornece evidência. Registrar em `../Requisitos/13-status.md` ou na seção de registro de testes somente resultados comprovados: commit/ambiente, comando, resultado e limitação. Sem código-fonte disponível nesta entrega, tudo permanece pendente.
+Executar os CT-01–15 de `../Requisitos/10-testes.md` conforme aplicabilidade, incluindo CT-13 (cluster) e CT-15 (protocolos). P3 coordena a execução integrada, mas cada responsável corrige seu domínio e fornece evidência. Registrar em `../Requisitos/13-status.md` ou na seção de registro de testes somente resultados comprovados: commit/ambiente, comando, resultado e limitação. O núcleo inicial de Cozinha tem testes locais registrados; os CTs integrados permanecem pendentes.
 
 ## Entrega de cada tarefa pelo agente
 - Implementado: comportamento e RF/RN/CT.

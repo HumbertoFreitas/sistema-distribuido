@@ -1,6 +1,6 @@
 # Requisitos
 
-Prioridade MoSCoW: Must = obrigatório no escopo funcional adotado. Situação de todos os requisitos: **Pendente de verificação**; não foi recebido código. Identificadores RF01–RF17 e RNF01–RNF04 seguem F4. Critérios abaixo são a operacionalização proposta.
+Prioridade MoSCoW: Must = obrigatório no escopo funcional adotado. Situação de todos os requisitos: **Pendente de verificação integrada**. O núcleo inicial de Cozinha possui testes locais de domínio/persistência, conforme [status](13-status.md); isso não conclui os requisitos ou CTs completos. Identificadores RF01–RF17 e RNF01–RNF04 seguem F4. Critérios abaixo são a operacionalização proposta.
 
 ## Requisitos funcionais
 

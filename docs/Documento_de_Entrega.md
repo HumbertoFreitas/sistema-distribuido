@@ -32,7 +32,7 @@ Ambiente Kubernetes e instruções testadas: **[preencher após CT-13]**.
 | Função | Integrante | Contribuições previstas | Contribuições efetivamente realizadas |
 |---|---|---|---|
 | P1 | A definir | Mesas, Pedidos, banco, tela React do garçom | A preencher com código/testes |
-| P2 | A definir | Cozinha, Notificações, mensageria, cliente Socket.IO e painel React | A preencher com código/testes |
+| P2 | José Humberto Clemente Freitas Filho (566061) | Cozinha, Notificações, mensageria, cliente Socket.IO e painel React | Núcleo de preparo, migração PostgreSQL, repositório transacional e testes de domínio/persistência em `services/cozinha/`; API, AMQP, Socket.IO, painel e implantação pendentes |
 | P3 | A definir | Cardápio, Gateway, autenticação, base React e painel gerente, Kubernetes e liderança técnica/integração | A preencher com código/testes |
 
 ## 6. Demonstração e validação

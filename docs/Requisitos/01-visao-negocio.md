@@ -48,7 +48,7 @@ Aplicativo nativo, pedidos externos/delivery, pagamento eletrônico, emissão fi
 
 | ID | Questão | Proposta de resolução |
 |---|---|---|
-| Q1 | Quem assume P1, P2 e P3? | Escolha nominal pela equipe; registrar no documento de entrega |
+| Q1 | Quem assume P1, P2 e P3? | P2: José Humberto Clemente Freitas Filho, confirmado pelo integrante; P1/P3 pendentes. Registro no documento de entrega |
 | Q2 | RF06 permite remover item ainda não preparado; cenário menciona remoção antes da confirmação | Para cobrir a redação mais ampla, permitir também retirada de item já confirmado enquanto lote ainda aguarda preparo, mediante validação atômica da Cozinha. Se a equipe optar por restringir a rascunhos, confirmar com professor e atualizar RF06 |
 | Q3 | Como preservar cardápio e fila após reinício? | Um PostgreSQL com bancos lógicos separados por serviço, sem acesso cruzado (ADR-004) |
 | Q4 | Como implantar Kubernetes localmente? | Minikube como baseline; confirmar ambiente, imagens e comandos efetivamente testados |
