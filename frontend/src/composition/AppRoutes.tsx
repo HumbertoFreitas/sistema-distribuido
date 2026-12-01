@@ -1,0 +1,23 @@
+import { Navigate, Route, Routes } from "react-router";
+import { LoginPage } from "@/features/auth";
+import { useAuth } from "@/shared/contexts/AuthContext";
+import { ProtectedRoute } from "@/shared/routes/ProtectedRoute";
+import { NotFoundPage } from "./NotFoundPage";
+import { RolePlaceholder } from "./RolePlaceholders";
+
+function HomeRoute() {
+  const { session, loading, error } = useAuth();
+  if (loading || error) return <ProtectedRoute />;
+  return <Navigate to={session ? `/${session.usuario.role}` : "/login"} replace />;
+}
+
+export function AppRoutes() {
+  return <Routes>
+    <Route path="/" element={<HomeRoute />} />
+    <Route path="/login" element={<LoginPage />} />
+    <Route path="/garcom" element={<ProtectedRoute allowedRoles={["garcom"]}><RolePlaceholder role="garcom" /></ProtectedRoute>} />
+    <Route path="/cozinha" element={<ProtectedRoute allowedRoles={["cozinha"]}><RolePlaceholder role="cozinha" /></ProtectedRoute>} />
+    <Route path="/gerente" element={<ProtectedRoute allowedRoles={["gerente"]}><RolePlaceholder role="gerente" /></ProtectedRoute>} />
+    <Route path="*" element={<NotFoundPage />} />
+  </Routes>;
+}
