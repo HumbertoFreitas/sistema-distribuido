@@ -1,6 +1,6 @@
 # Cozinha — P2
 
-Responsável: **José Humberto Clemente Freitas Filho**. Implementação local, conforme [perfil P2](../../docs/Agentes/P2-cozinha-notificacoes.md) e [contrato](../../docs/API/Contrato_API.md), §§4.4, 5 e 7.2.
+Responsável: **Humberto**. Implementação local, conforme [perfil P2](../../docs/Agentes/P2-cozinha-notificacoes.md) e [contrato](../../docs/API/Contrato_API.md), §§4.4, 5 e 7.2.
 
 ## Implementado
 

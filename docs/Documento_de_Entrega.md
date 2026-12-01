@@ -3,7 +3,7 @@
 **Universidade Federal do Ceará — Campus de Crateús**  
 Ciência da Computação · Sistemas Distribuídos · Prof. Anderson Almada · 2026.2
 
-Equipe (conforme documentos fornecidos): Cainã Farias da Silva (571482), José Humberto Clemente Freitas Filho (566061) e Railton Araújo Mororó (570404).
+Equipe (conforme documentos fornecidos): Cainã Farias da Silva (571482), Humberto (566061) e Railton Araújo Mororó (570404).
 
 **Minuta de entrega — completar com código, link e evidências reais antes de submeter.**
 
@@ -32,7 +32,7 @@ Ambiente Kubernetes e instruções testadas: **[preencher após CT-13]**.
 | Função | Integrante | Contribuições previstas | Contribuições efetivamente realizadas |
 |---|---|---|---|
 | P1 | A definir | Mesas, Pedidos, banco, tela React do garçom | A preencher com código/testes |
-| P2 | José Humberto Clemente Freitas Filho (566061) | Cozinha, Notificações, mensageria, cliente Socket.IO e painel React | Backend, notificações/cliente, imagens e painel React testados localmente; manifests preparados. Composição da SPA, integração P1/P3 e implantação pendentes |
+| P2 | Humberto (566061) | Cozinha, Notificações, mensageria, cliente Socket.IO e painel React | Backend, notificações/cliente, imagens e painel React testados localmente; manifests preparados. Composição da SPA, integração P1/P3 e implantação pendentes |
 | P3 | A definir | Cardápio, Gateway, autenticação, base React e painel gerente, Kubernetes e liderança técnica/integração | A preencher com código/testes |
 
 ## 6. Demonstração e validação

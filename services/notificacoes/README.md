@@ -1,6 +1,6 @@
 # Notificações — P2
 
-Responsável: José Humberto Clemente Freitas Filho. Fastify/TypeScript e Socket.IO, conforme [contrato §§5–7](../../docs/API/Contrato_API.md).
+Responsável: Humberto. Fastify/TypeScript e Socket.IO, conforme [contrato §§5–7](../../docs/API/Contrato_API.md).
 
 ## Implementado
 

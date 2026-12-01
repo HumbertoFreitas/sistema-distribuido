@@ -5,8 +5,8 @@
 | Módulo | Responsável | Entregável | Situação |
 |---|---|---|---|
 | Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
-| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Backend, imagem/manifests e painel entregues; 30 testes backend e 9 Playwright isolados aprovados. Composição frontend P3 e integração P1/P3 pendentes |
-| Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
+| Cozinha | P2 — Humberto | API, fila, eventos, painel React | Backend, imagem/manifests e painel entregues; 30 testes backend e 9 Playwright isolados aprovados. Composição frontend P3 e integração P1/P3 pendentes |
+| Notificações | P2 — Humberto | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
 | Gateway | P3 | Autenticação, roteamento e build SPA, frontend comum/gerência | A verificar |
 | Kubernetes | P3 coordena; cada dono entrega seus arquivos | Deployments, Services, PVCs, bootstrap privado de Secrets/configuração e execução real | A verificar |
@@ -15,7 +15,7 @@
 ## Divisão de responsabilidades (sem cronograma)
 
 - **P1 — Mesas, Pedidos e Dados (4/5):** domínio de atendimento, integridade transacional, preço por gRPC, publicação/consumo AMQP e interface React do garçom. Prova regras RN01–RN10 aplicáveis e fluxo de várias rodadas. Entrega testes, Dockerfile e configuração de Kubernetes do serviço.
-- **P2 — José Humberto Clemente Freitas Filho — Cozinha e Notificações (4,5/5):** fila e transições, mensageria, alertas direcionados, painel React de cozinha e cliente Socket.IO. Coordena topologia de RabbitMQ, contratos de eventos com P1, Dockerfiles/manifests dos dois serviços e testes de comunicação.
+- **P2 — Humberto — Cozinha e Notificações (4,5/5):** fila e transições, mensageria, alertas direcionados, painel React de cozinha e cliente Socket.IO. Coordena topologia de RabbitMQ, contratos de eventos com P1, Dockerfiles/manifests dos dois serviços e testes de comunicação.
 - **P3 — Cardápio, Gateway e Kubernetes (4/5):** catálogo REST/gRPC, autenticação, estrutura React/Vite/Tailwind/shadcn, Axios, rotas/sessão, painel gerencial, infraestrutura Kubernetes, liderança técnica, integração Git e consolidação documental. Cada dono entrega sua própria configuração, não transfere todo deployment ou redação a P3.
 
 Escala de dificuldade estimada, não medição de tempo. P1 tem maior densidade de regras; P2 maior complexidade assíncrona; P3 maior diversidade e responsabilidade de integração. A base frontend compartilhada é responsabilidade de P3; cada membro implementa sua própria tela. As estimativas anteriores continuam indicativas; React e Kubernetes podem aumentar o esforço de P3 se a equipe não tiver experiência. P2 confirmado pelo próprio integrante; nomes de P1/P3 ainda serão preenchidos pela equipe.
@@ -39,7 +39,7 @@ Atribuições de P1/P3, implementações restantes, manifests executáveis, cred
 
 ## Primeiro incremento P2 — evidência local
 
-José Humberto Clemente Freitas Filho assumiu P2 e iniciou `services/cozinha/` na branch `feat/p2-cozinha-notificacoes`. Foram implementados validação de snapshot/evento inicial, transições idempotentes, retirada lógica/cancelamento, proteção de identidade, persistência PostgreSQL e estado/evento pendente na mesma transação. Os testes exercitam banco real descartável, inclusive concorrência e rollback. Reprodução e limites no [README do serviço](../../services/cozinha/README.md).
+Humberto assumiu P2 e iniciou `services/cozinha/` na branch `feat/p2-cozinha-notificacoes`. Foram implementados validação de snapshot/evento inicial, transições idempotentes, retirada lógica/cancelamento, proteção de identidade, persistência PostgreSQL e estado/evento pendente na mesma transação. Os testes exercitam banco real descartável, inclusive concorrência e rollback. Reprodução e limites no [README do serviço](../../services/cozinha/README.md).
 
 Isso cobre partes isoladas de RF06–RF10, RN07/RN08 e CT-04/05/06/14. Os CT completos continuam não executados: não houve REST/Gateway, publicação ou consumo AMQP, Socket.IO, painel ou cluster. A outbox apenas grava e lista pendências; ainda não publica nem executa retry. Sem declaração de entrega integrada ou aceite humano final.
 

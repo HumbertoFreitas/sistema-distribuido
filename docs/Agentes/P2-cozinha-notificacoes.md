@@ -1,6 +1,6 @@
 # Perfil P2 — Cozinha e Notificações
 
-**Responsável confirmado:** José Humberto Clemente Freitas Filho (Humberto).
+**Responsável confirmado:** Humberto.
 
 **Implementação iniciada:** domínio, PostgreSQL, API autenticada e RabbitMQ com retry em [Cozinha](../../services/cozinha/README.md); servidor de [Notificações e cliente Socket.IO](../../services/notificacoes/README.md) testados localmente. [Painel React](../../frontend/src/features/cozinha/README.md) implementado e testado isoladamente; aguarda composição com sessão/API/rotas P3. Dockerfiles e manifests P2 entregues; imagens testadas juntas em Docker, cluster ainda não validado. Integração da tela P1 e validação integrada seguem pendentes.
 

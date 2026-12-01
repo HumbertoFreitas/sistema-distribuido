@@ -32,7 +32,7 @@ Se duas fontes divergirem ou o contrato não definir um comportamento necessári
 5. Informe arquivos alterados, comandos e resultados observados, testes não executados, bloqueios, interfaces e próximos pontos de integração. Não marque CT ou requisito como concluído sem evidência real. Não faça commit, push, deploy remoto, reset ou exclusão de PVC sem autorização.
 
 ## Limites de edição
-Responsável P2 confirmado: **José Humberto Clemente Freitas Filho (Humberto)**, Cozinha e Notificações. P1/P3 permanecem sem nomes confirmados; ver [coordenação](docs/Agentes/00-coordenacao.md). Essa atribuição não ratifica as decisões técnicas pendentes da equipe.
+Responsável P2 confirmado: **Humberto**, Cozinha e Notificações. P1/P3 permanecem sem nomes confirmados; ver [coordenação](docs/Agentes/00-coordenacao.md). Essa atribuição não ratifica as decisões técnicas pendentes da equipe.
 
 P1: `services/pedidos/`, `frontend/src/features/garcom/` e respectivos testes, Dockerfile e manifest `k8s/pedidos.yaml`.
 P2: `services/cozinha/`, `services/notificacoes/`, `frontend/src/features/cozinha/`, `frontend/src/shared/services/socket.ts`, `frontend/src/shared/types/alertas.ts` (contrato de alerta consumido por P1), respectivos testes, Dockerfiles e manifests `k8s/cozinha.yaml`, `k8s/notificacoes.yaml`.

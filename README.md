@@ -2,7 +2,7 @@
 
 Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação · Sistemas Distribuídos (2026.2) · Prof. Anderson Almada.
 
-Equipe identificada nos documentos: Cainã Farias da Silva, José Humberto Clemente Freitas Filho e Railton Araújo Mororó. **P2 — Cozinha e Notificações: José Humberto Clemente Freitas Filho.** P1 e P3 ainda aguardam atribuição nominal.
+Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P2 — Cozinha e Notificações: Humberto.** P1 e P3 ainda aguardam atribuição nominal.
 
 **Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado; [painel React da Cozinha](frontend/src/features/cozinha/README.md) testado isoladamente. Composição frontend P3, demais telas/serviços e implantação integrada seguem pendentes. Nenhum CT integrado é declarado concluído. Kubernetes foi escolhido pela equipe. A SPA substitui as páginas HTML/JS avulsas; nenhuma tecnologia de backend é substituída.
 
