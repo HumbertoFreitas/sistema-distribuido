@@ -39,6 +39,22 @@ Sem essa variável, testes de broker são explicitamente pulados; testes do clie
 
 Evidência em 01/12/2026: typecheck/build de Notificações e typecheck/lint do frontend aprovados; **9 testes aprovados sem skips**. Incluem dois garçons, tentativa de escolher sala, JWT inválido/perfil/algoritmo/claims, origem inválida/ausente, expiração ativa, rejeição de mensagens inválidas, duplicata, ausência de reprodução offline, deduplicação/limpeza/expiração do cliente e readiness com broker indisponível. Partes locais de RF11/RNF04 e CT-01/07/14/15; não conclui integração com P1/P3, navegador final ou Kubernetes.
 
-P1 ainda precisa integrar `iniciarAlertas` à tela e reconsultar REST. P3 mantém configuração pública e sessão. Painel da Cozinha, imagens/manifests e execução no cluster continuam pendentes.
+P1 ainda precisa integrar `iniciarAlertas` à tela e reconsultar REST. P3 mantém configuração pública e sessão. Painel da Cozinha e execução no cluster continuam pendentes.
+
+## Imagem e manifest P2
+
+Na raiz: `docker build -f services/notificacoes/Dockerfile -t restaurante/notificacoes:p2 .`. Build multiestágio Node 24.15.0 Alpine; imagem final contém somente código compilado, package.json e dependências de produção. Executa um processo como usuário node/UID 1000. `k8s/notificacoes.yaml` contém Deployment/Service, uma réplica/Recreate, probes, Secret seletivo e origem do ConfigMap.
+
+Construção Linux, usuário não root e readiness conferidos em 01/12/2026. Um teste adicional aprovou o fluxo real entre as duas imagens P2: AMQP → Cozinha/REST → Notificações → Socket.IO direcionado. Para reproduzir, executar ambas imagens com PostgreSQL/RabbitMQ exclusivos descartáveis e os mesmos segredos fictícios de teste; publicar portas somente em loopback. Na pasta deste serviço, definir privadamente:
+
+```powershell
+$env:P2_IMAGES_HTTP_URL = 'http://127.0.0.1:58000'
+$env:P2_IMAGES_SOCKET_URL = 'http://127.0.0.1:53001'
+# P2_IMAGES_JWT_SECRET: o mesmo segredo fictício das duas imagens.
+# NOTIFICACOES_TEST_AMQP_URL: o broker descartável dessas imagens.
+npm.cmd run test:imagens
+```
+
+O teste usa fixtures para JWT/publicação inicial; não é login no Gateway nem serviço Pedidos implementado. Executar separadamente de `npm test`, evitando consumidores concorrentes nas mesmas filas. Não modifica Kubernetes. O dry-run no contexto minikube falhou por API local indisponível; nenhuma implantação/validação pelo cluster é declarada. Namespace, ConfigMap, Secrets e infraestrutura comuns continuam dependências P3.
 
 Referências de implementação: [origem WebSocket](https://socket.io/docs/v4/handling-cors/), [middleware Socket.IO](https://socket.io/docs/v4/middlewares/) e [ACK AMQP](https://amqp-node.github.io/amqplib/channel_api.html).

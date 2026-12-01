@@ -196,4 +196,4 @@ Garçom (mesas/comanda selecionada) e cozinha (fila) consultam ao abrir, após m
 
 ## 8. Status da implementação
 
-Todas as rotas e contratos são propostos, pendentes de conferência com código. A equipe deve registrar diferenças, validar CT-01–15 e atualizar este documento. Não há log de execução disponível.
+As rotas da Cozinha e os transportes AMQP/Socket.IO de P2 foram implementados e testados localmente, incluindo fluxo entre imagens Docker. Evidências e limitações em [Cozinha](../../services/cozinha/README.md), [Notificações](../../services/notificacoes/README.md) e [status](../Requisitos/13-status.md). Os demais serviços e a integração P1/P3/Kubernetes continuam pendentes; nenhum CT-01–15 integrado é declarado concluído. Essa evidência não substitui a ratificação coletiva da baseline.

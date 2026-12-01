@@ -2,7 +2,7 @@
 
 **Decisão confirmada:** Kubernetes. Minikube local é a proposta de ambiente; comandos abaixo são roteiro a executar quando o repositório e manifests existirem, não evidência de implantação. P3 coordena; cada integrante entrega as imagens/manifests de seus serviços.
 
-**Estado dos arquivos de preparação:** os Dockerfiles, YAMLs em `k8s/`, bootstrap PostgreSQL, configuração RabbitMQ e `scripts/preparar-secrets.ps1` existem somente com comentários orientativos. `k8s/secret.example.yaml` lista chaves sem credenciais. Ainda não há manifests aplicáveis nem implantação executável; o roteiro abaixo depende de implementar esses arquivos.
+**Estado dos arquivos:** P2 entregou Dockerfiles executáveis de Cozinha/Notificações e seus Deployments/Services. As imagens foram construídas e testadas localmente; dry-run Kubernetes falhou porque a API do contexto minikube estava indisponível. Os demais Dockerfiles/manifests, bootstrap PostgreSQL, configuração RabbitMQ e `scripts/preparar-secrets.ps1` continuam preparações comentadas. `k8s/secret.example.yaml` lista chaves sem credenciais. Ainda não há implantação completa executável; o roteiro depende da infraestrutura comum e demais serviços.
 
 ## 1. Organização proposta do repositório
 

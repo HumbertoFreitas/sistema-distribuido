@@ -1,6 +1,74 @@
-# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
-# P2: Deployment e Service cozinha, namespace restaurante, porta HTTP 8000.
-# Uma réplica, estratégia Recreate e um processo de aplicação.
-# Imagem construída com services/cozinha/Dockerfile e contexto na raiz.
-# Secret: COZINHA_DATABASE_URL como DATABASE_URL; JWT_SECRET, INTERNAL_SERVICE_TOKEN, AMQP_URL.
-# Probes /health e /ready conforme guia; falha do broker não deve impedir consultas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cozinha
+  namespace: restaurante
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cozinha
+  template:
+    metadata:
+      labels:
+        app: cozinha
+    spec:
+      containers:
+        - name: cozinha
+          image: restaurante/cozinha:p2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: AMQP_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: JWT_SECRET
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: COZINHA_DATABASE_URL
+            - name: INTERNAL_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: INTERNAL_SERVICE_TOKEN
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            allowPrivilegeEscalation: false
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: cozinha
+  namespace: restaurante
+spec:
+  type: ClusterIP
+  selector:
+    app: cozinha
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

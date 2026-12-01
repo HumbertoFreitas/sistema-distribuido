@@ -1,6 +1,11 @@
-# Preparação: este arquivo ainda não constrói uma imagem executável.
-# Serviço Cozinha — Python/FastAPI — P2.
-# Contexto de build: raiz do repositório; porta HTTP: 8000.
-# Instalar services/cozinha/requirements.txt em uma imagem Python com versão fixa.
-# Definir a entrada após implementar REST e mensageria; executar um único processo.
-# Credenciais serão fornecidas em runtime, fora da imagem.
+# Contexto de build: raiz do repositorio.
+FROM python:3.14.4-slim-bookworm
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1
+WORKDIR /app
+COPY services/cozinha/requirements.txt ./requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt && useradd --uid 10001 --user-group --no-create-home restaurante
+COPY services/cozinha/app ./app
+COPY services/cozinha/migrations ./migrations
+USER 10001:10001
+EXPOSE 8000
+CMD ["python", "-m", "uvicorn", "app.main:criar_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

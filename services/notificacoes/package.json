@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -p tsconfig.build.json",
     "start": "node dist/main.js",
-    "test": "tsx --test tests/*.test.ts"
+    "test": "tsx --test tests/*.test.ts",
+    "test:imagens": "tsx --test tests/imagens.integration.ts"
   },
   "engines": {
     "node": ">=24.15.0 <25",

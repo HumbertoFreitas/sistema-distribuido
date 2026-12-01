@@ -5,7 +5,7 @@
 | Módulo | Responsável | Entregável | Situação |
 |---|---|---|---|
 | Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
-| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Domínio, PostgreSQL, API autenticada e RabbitMQ implementados; 30 testes locais aprovados. Painel, imagens/manifests e integração P1/P3 pendentes |
+| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Domínio, PostgreSQL, API e RabbitMQ com 30 testes locais aprovados; imagem/manifests entregues. Painel e integração P1/P3 pendentes |
 | Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
 | Gateway | P3 | Autenticação, roteamento e build SPA, frontend comum/gerência | A verificar |
@@ -50,3 +50,7 @@ API da Cozinha e trabalhadores RabbitMQ implementados; 30 testes locais aprovado
 ## Terceiro incremento P2 — Notificações e cliente
 
 Servidor Socket.IO/Fastify e consumidor RabbitMQ implementados, com origem exata, JWT/perfil/expiração e alertas à sala do responsável. Cliente compartilhado implementa assinatura contratual, deduplicação, reconexão e limpeza idempotente. Nove testes locais aprovados, com Socket.IO/RabbitMQ reais e fixture isolada para o cliente; typecheck/build de Notificações e typecheck/lint do frontend aprovados. Evidências e limites em `services/notificacoes/README.md`. Integração das telas P1/P3, painel de cozinha e cluster seguem pendentes.
+
+## Quarto incremento P2 — imagens e manifests
+
+Imagens Cozinha/Python 3.14.4 e Notificações/Node 24.15.0 construídas e executadas sem root. Readiness das duas aprovada; teste adicional do fluxo P2 entre contêineres aprovou AMQP → Cozinha/REST → Notificações/Socket.IO direcionado. Deployments/Services P2 preparados conforme nomes/Secrets/ConfigMap canônicos. A API local do contexto minikube estava indisponível; dry-run não validou schemas e nenhum recurso foi aplicado. Infraestrutura comum P3 e CT-13 continuam pendentes; teste Docker não substitui Kubernetes. Frontend também teve build aprovado.

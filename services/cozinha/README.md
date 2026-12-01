@@ -73,6 +73,14 @@ Execução em 01/12/2026 na branch `feat/p2-cozinha-notificacoes`, alterações 
 
 Segundo incremento: a mesma suíte com os dois DSNs explícitos aprovou **30 testes sem skips**, incluindo seis testes adicionais HTTP/AMQP reais: autorização, fluxo completo de preparo, consumidores independentes de pronto, retirada interna, rejeição de inválidas, 503 após commit e retomada automática no reinício. Foi injetada ausência de binding no broker real para verificar mandatory/confirm sem marcar publicação; publicação concorrente usou a mesma rotina serializada. Pika 1.5 fixado ainda suporta BlockingConnection, com aviso de depreciação para 2.0; a implementação mantém conexões privadas por thread e processamento curto, sem atualizar dependências neste incremento.
 
-Rastreia partes P2 de RF06–RF10, RN07/RN08 e CT-01/04/05/06/14/15. Os CT integrados com P1/P3 e Kubernetes continuam pendentes. Próximos incrementos P2: Notificações/cliente Socket.IO, painel React com sessão/API comuns de P3, Dockerfiles/manifests executáveis. Dockerfile e manifest atuais continuam comentados. Gateway, projeção de Pedidos e cluster não foram exercitados.
+Rastreia partes P2 de RF06–RF10, RN07/RN08 e CT-01/04/05/06/14/15. Os CT integrados com P1/P3 e Kubernetes continuam pendentes. Notificações/cliente Socket.IO também foram implementados; painel React depende de sessão/API comuns de P3. Gateway, projeção de Pedidos e cluster não foram exercitados.
+
+## Imagem e manifest P2
+
+Na raiz: `docker build -f services/cozinha/Dockerfile -t restaurante/cozinha:p2 .`. Imagem baseada em Python 3.14.4 slim-bookworm, dependências fixadas, um worker e usuário 10001. Copia somente requisitos, aplicação e migração; recebe credenciais em runtime. `k8s/cozinha.yaml` contém Deployment/Service, uma réplica/Recreate, probes e referências seletivas ao Secret do guia.
+
+Construção Linux e readiness reais aprovadas em 01/12/2026. A imagem foi exercitada com Notificações em rede Docker descartável: fixture publica pedido.criado, REST inicia/finaliza e apenas o garçom correto recebe Socket.IO. Teste reproduzível em `services/notificacoes/tests/imagens.integration.ts`, via `npm run test:imagens` conforme README de Notificações. Não substitui demonstração Kubernetes ou integração P1/P3.
+
+O contexto minikube existe, mas sua API local estava indisponível; dry-run não conseguiu baixar OpenAPI. Manifests preparados, sem validação pelo cluster/aplicação. P3 ainda deve entregar namespace, infraestrutura, ConfigMap/Secrets e carregar imagens no Minikube antes da integração.
 
 Persistência segue o [contexto transacional do Psycopg](https://www.psycopg.org/psycopg3/docs/basic/transactions.html) e o [lock de linha do PostgreSQL](https://www.postgresql.org/docs/16/explicit-locking.html); transações terminam antes da futura comunicação com o broker.
