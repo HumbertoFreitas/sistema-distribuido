@@ -5,7 +5,7 @@
 | Módulo | Responsável | Entregável | Situação |
 |---|---|---|---|
 | Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
-| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Núcleo de preparo, migração e repositório com eventos pendentes implementados; testes unitários e PostgreSQL local aprovados. API, AMQP e painel pendentes |
+| Cozinha | P2 — José Humberto Clemente Freitas Filho | API, fila, eventos, painel React | Domínio, PostgreSQL, API autenticada e RabbitMQ implementados; 30 testes locais aprovados. Painel, imagens/manifests e integração P1/P3 pendentes |
 | Notificações | P2 — José Humberto Clemente Freitas Filho | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Estrutura e dependências preparadas; implementação pendente |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
 | Gateway | P3 | Autenticação, roteamento e build SPA, frontend comum/gerência | A verificar |
@@ -42,3 +42,7 @@ Atribuições de P1/P3, implementações restantes, manifests executáveis, cred
 José Humberto Clemente Freitas Filho assumiu P2 e iniciou `services/cozinha/` na branch `feat/p2-cozinha-notificacoes`. Foram implementados validação de snapshot/evento inicial, transições idempotentes, retirada lógica/cancelamento, proteção de identidade, persistência PostgreSQL e estado/evento pendente na mesma transação. Os testes exercitam banco real descartável, inclusive concorrência e rollback. Reprodução e limites no [README do serviço](../../services/cozinha/README.md).
 
 Isso cobre partes isoladas de RF06–RF10, RN07/RN08 e CT-04/05/06/14. Os CT completos continuam não executados: não houve REST/Gateway, publicação ou consumo AMQP, Socket.IO, painel ou cluster. A outbox apenas grava e lista pendências; ainda não publica nem executa retry. Sem declaração de entrega integrada ou aceite humano final.
+
+## Segundo incremento P2 — API e AMQP
+
+API da Cozinha e trabalhadores RabbitMQ implementados; 30 testes locais aprovados com HTTP, PostgreSQL e RabbitMQ reais. Verificação inclui JWT/perfis, retirada interna, ACK após commit, confirmação/mandatory, duplicatas, 503 com commit explícito e retomada automática no reinício. Fonte, reprodução e limites em `services/cozinha/README.md`. Não conclui CTs integrados P1/P3, Socket.IO ou Kubernetes.

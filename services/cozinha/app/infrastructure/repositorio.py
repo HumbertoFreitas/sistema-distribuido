@@ -27,6 +27,8 @@ class RepositorioPreparo:
     def _conectar(self):
         with psycopg.connect(self._dsn, row_factory=dict_row, connect_timeout=3) as conn:
             conn.execute("SET TIME ZONE 'UTC'")
+            conn.execute("SET LOCAL lock_timeout = '3s'")
+            conn.execute("SET LOCAL statement_timeout = '5s'")
             yield conn
 
     def migrar(self) -> None:
@@ -126,6 +128,19 @@ class RepositorioPreparo:
                 (lote_id, lote_id),
             ).fetchall()
             return [EventoPreparo.model_validate(row["payload"]) for row in rows]
+
+    def marcar_publicado(self, event_id: UUID) -> None:
+        with self._conectar() as conn:
+            conn.execute(
+                'UPDATE evento_pendente SET publicado_em = now() '
+                'WHERE event_id = %s AND publicado_em IS NULL', (event_id,),
+            )
+
+    def verificar_pronto(self) -> None:
+        with self._conectar() as conn:
+            conn.execute('SELECT l.id, i.id, e.event_id FROM lote_preparo l '
+                         'LEFT JOIN item_preparo i ON i.lote_id = l.id '
+                         'LEFT JOIN evento_pendente e ON e.lote_id = l.id LIMIT 0')
 
 
 if __name__ == "__main__":

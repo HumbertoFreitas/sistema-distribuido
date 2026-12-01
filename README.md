@@ -4,7 +4,7 @@ Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação
 
 Equipe identificada nos documentos: Cainã Farias da Silva, José Humberto Clemente Freitas Filho e Railton Araújo Mororó. **P2 — Cozinha e Notificações: José Humberto Clemente Freitas Filho.** P1 e P3 ainda aguardam atribuição nominal.
 
-**Estado:** base React/TypeScript/Vite preparada e implementação P2 iniciada pelo [núcleo da Cozinha](services/cozinha/README.md): regras de preparo, persistência PostgreSQL e gravação transacional de eventos pendentes. API HTTP, transporte AMQP, Notificações, telas e implantação seguem pendentes. Nenhum CT integrado é declarado concluído. Kubernetes foi escolhido pela equipe. A SPA substitui as páginas HTML/JS avulsas; nenhuma tecnologia de backend é substituída.
+**Estado:** base React/TypeScript/Vite preparada e [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API autenticada e RabbitMQ testados localmente. Notificações, telas e implantação seguem pendentes. Nenhum CT integrado é declarado concluído. Kubernetes foi escolhido pela equipe. A SPA substitui as páginas HTML/JS avulsas; nenhuma tecnologia de backend é substituída.
 
 ## Organização
 
