@@ -55,25 +55,28 @@ As variáveis `VITE_*` são públicas: não colocar credenciais, tokens ou DSNs 
 
 ## Biblioteca de componentes
 
-Os componentes úteis do Projeto IV foram incorporados à estrutura por features. A antiga pasta `ui/` da raiz foi removida; os originais estão preservados em backup local ignorado pelo Git.
+As primitivas da biblioteca foram geradas pelo CLI oficial **shadcn 4.23.1**, preset **base-nova**, sobre **Base UI**. A antiga pasta `ui/` da raiz foi removida; os originais do Projeto IV estão preservados em backup local ignorado pelo Git.
 
-`shared/components/ui/` mantém primitivas geradas pelo shadcn, com seus nomes convencionais em minúsculas. Componentes próprios e compostos ficam em `shared/components/`, em PascalCase; componentes privados acompanham a feature. Usar Base UI internamente não transforma um componente próprio em arquivo gerado pelo shadcn.
+`shared/components/ui/` mantém o código gerado pelo shadcn, com seus nomes convencionais em minúsculas. São arquivos do projeto, personalizáveis, e não devem ser sobrescritos sem revisar o diff. Componentes compostos ficam em `shared/components/`, em PascalCase; componentes privados acompanham a feature. Os antigos componentes próprios foram removidos: a fixture usa diretamente as primitivas shadcn. Novas composições serão criadas apenas quando as telas reais precisarem, sem manter wrappers de compatibilidade com a biblioteca anterior.
 
 | Caminho | Componentes e decisões |
 |---|---|
-| `src/shared/components/` | `Input`, `SearchInput`, `Badge`, `AlertBanner`, `AvatarIniciais`, `IconActionButton` e `SegmentedControl`, adaptados aos tokens atuais. |
-| `src/shared/components/ui/button.tsx` | Botão canônico shadcn/Base UI, com as variantes `default`, `outline`, `secondary`, `ghost`, `destructive` e `link`. O Button antigo foi consolidado aqui. Importar com `button` em minúsculas. |
-| `src/shared/components/Modal.tsx`, `Drawer.tsx` | Diálogos Base UI com título obrigatório, foco contido, retorno de foco e fechamento por Escape/clique externo. Compartilham a implementação interna `OverlayPanel`. `fecharBloqueado` impede fechamento e mostra uma explicação durante uma ação. |
-| `src/shared/components/PopoverAcoes.tsx` | Popover Base UI ancorado no `gatilho`, com `rotulo` obrigatório. `children` pode receber a função `fechar` para encerrar após uma ação. Usa botões comuns; não promete semântica de menu. |
-| `src/shared/components/ComboboxPesquisavel.tsx` | Combobox Base UI, com `rotulo`, busca sem acentos, opções desabilitadas, lista vazia e navegação por teclado. `valorSelecionado` é um ID; `onSelecionar` recebe ID/opção. Texto livre não cria uma seleção. |
-| `src/shared/components/PageHeader.tsx` | Cabeçalho simples com título, subtítulo, badge, ações e `onBack` opcional. Sem Sidebar, portais de cabeçalho ou navegação herdada. |
-| `src/features/auth/components/BotaoVisibilidadeSenha.tsx` | Mostrar/ocultar senha, com rótulos acessíveis e alvo de 44 px. O `Input` reserva espaço para essa ação. |
+| `src/shared/components/ui/` | `button`, `input`, `input-group`, `field`, `label`, `textarea`, `separator`, `badge`, `alert`, `avatar`, `dialog`, `sheet`, `popover`, `combobox`, `toggle` e `toggle-group`. Dependências já existentes; nenhum segundo framework de UI foi adicionado. |
+| `qa/ui.tsx` | Exemplos diretos de campos rotulados, erros, senha, busca, estados, avatar, filtros, combobox, modal, painel lateral e popover. O bloqueio de fechamento e os estados locais pertencem somente à demonstração de teste. |
 
 `DateInputBR` foi descartado: não há edição de data civil prevista e a máscara não resolve as datas UTC do contrato. As telas formatarão os instantes retornados pelo servidor quando forem implementadas.
 
 Tailwind **4.3.5** e `@tailwindcss/vite` **4.3.5** estão instalados e integrados ao Vite. O CSS usa `@import "tailwindcss"` e `@theme inline`; não há configuração PostCSS/Tailwind v3. Os componentes usam tokens declarados nesse tema, sem depender das classes próprias do PI IV. A paleta vinho segue o protótipo em `prototipos/restaurante/assets/base.css`; estados mantêm cores semânticas. A troca de tema na fixture é imediata.
 
-Inputs usam texto de 16 px no celular; botões compactos ampliam para 44 px em ponteiros de toque. Foco usa outline visível, rótulos/erros têm associação programática e avisos não críticos usam anúncio `status`. Serviços de domínio e integrações permanecem fora da biblioteca.
+Personalizações do código gerado: rótulos de fechamento e de acionadores em português, overlay com o token `overlay`, campos escuros com superfície `card` e troca imediata de cores entre temas. Inputs usam texto de 16 px no celular; botões e opções compactos ampliam para 44 px em ponteiros de toque, inclusive quando Base UI substitui o `data-slot` do botão ao compor acionadores. Foco usa outline visível, incluindo contraste forçado; rótulos/erros têm associação programática e avisos não críticos usam anúncio `status`. Serviços de domínio e integrações permanecem fora da biblioteca. A configuração do lint permite os exports convencionais de variantes e do hook gerado pelo shadcn.
+
+Para acrescentar uma primitiva, executar em `frontend/` e revisar os arquivos gerados e eventuais dependências antes de aceitar sobrescritas:
+
+```powershell
+npx.cmd shadcn add nome-do-componente
+```
+
+Referência: [componentes Base UI do shadcn](https://ui.shadcn.com/docs/components/base/combobox). O preset e os aliases estão em `components.json`.
 
 ## Verificação dos componentes
 

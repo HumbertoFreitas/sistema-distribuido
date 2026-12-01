@@ -104,7 +104,17 @@
 }
 
 @media (pointer: coarse) {
-  [data-slot="button"], .ui-touch-target { min-height: 44px; min-width: 44px; }
+  button, [data-slot="combobox-item"], .ui-touch-target { min-height: 44px; min-width: 44px; }
+  [data-slot="input"], [data-slot="input-group"], [data-slot="input-group-control"],
+  [data-slot="textarea"] { min-height: 44px; font-size: 16px; }
+}
+
+/* Preserva o indicador de foco do shadcn no modo de contraste forçado. */
+@media (forced-colors: active) {
+  :where(button, input, textarea, select, a[href], [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

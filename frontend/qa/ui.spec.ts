@@ -19,6 +19,13 @@ test("campos preservam rótulos, erros, busca e alternância de senha", async ({
   await expect(busca).toBeFocused();
   await page.getByRole("button", { name: "Prontos", exact: true }).click();
   await expect(page.getByRole("button", { name: "Prontos", exact: true })).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("ArrowLeft");
+  const todos = page.getByRole("button", { name: "Todos", exact: true });
+  await expect(todos).toBeFocused();
+  await page.keyboard.press("Space");
+  await expect(todos).toHaveAttribute("aria-pressed", "true");
+  await page.keyboard.press("Space");
+  await expect(todos).toHaveAttribute("aria-pressed", "true");
 });
 
 test("modal e painel gerenciam foco, Escape, clique externo e fechamento bloqueado", async ({ page }) => {
@@ -122,6 +129,14 @@ test("mobile mantém alvos de toque, campos legíveis e conteúdo dentro da tela
     expect(await input.evaluate(element => parseFloat(getComputedStyle(element).fontSize))).toBeGreaterThanOrEqual(16);
   }
   await page.screenshot({ path: "test-results/ui-mobile.png", fullPage: true });
+  await page.getByRole("button", { name: "Abrir opções de Produto" }).click();
+  const opcao = page.getByRole("option", { name: /Café/ });
+  await expect(opcao).toBeVisible();
+  // Aguarda o fim do zoom de abertura antes de medir o alvo de toque.
+  await expect.poll(async () => (await opcao.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await opcao.click();
+  await expect(page.getByRole("combobox", { name: "Produto", exact: true })).toHaveValue("Café");
   await page.getByRole("button", { name: "Abrir painel" }).click();
   await expect(page.getByRole("dialog", { name: "Detalhes da comanda" })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
