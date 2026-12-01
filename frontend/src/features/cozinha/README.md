@@ -1,10 +1,10 @@
 # Painel da Cozinha — P2
 
-Interface React preparada para composição por P3. Reutiliza o tema vinho e as primitivas shadcn existentes; não altera App, rotas, sessão, transporte comum ou dependências.
+Interface React P2 conectada à rota `/cozinha` em `composition/CozinhaPage.tsx`. Reutiliza o tema vinho, as primitivas shadcn existentes, `AppShell`, `useAuth` e o cliente `api` P3. A feature permanece independente de sessão, transporte HTTP e roteamento.
 
 ## Integração por P3
 
-Interface pública em `index.ts`: `PainelCozinha`, `criarServicoCozinha` e tipos privados do domínio. Quando `shared/services/api.ts` existir:
+Interface pública em `index.ts`: `PainelCozinha`, `criarServicoCozinha` e tipos privados do domínio. A composição utiliza:
 
 ```tsx
 // Na composição de P3; o api<T> deve seguir o contrato §7.3.
@@ -15,6 +15,8 @@ const servicoCozinha = criarServicoCozinha(api);
 ```
 
 Manter o serviço estável entre renders, criando-o fora do componente ou com memoização. `chaveSessao` é um identificador opaco estável durante uma sessão validada e diferente ao trocar sessão; não é nome para exibição nem credencial. Passar `null` no logout/enquanto a sessão não estiver validada. A feature esconde dados anteriores imediatamente, aborta leituras e encerra timers/listeners ao trocar a chave. P3 mantém a validação de perfil, a rota `/cozinha`, título da página e shell do restaurante. O backend continua autorizando cada operação.
+
+`CozinhaPage` cria o serviço uma vez no módulo e deriva a chave da geração do store de sessão, somente quando o contexto validado tem perfil cozinha e corresponde ao snapshot atual. A geração distingue novo login até com JWT idêntico. Nenhum token é passado como prop ao painel. `ProtectedRoute` aguarda `/api/auth/me` ao restaurar acesso e impede montar o painel para outro perfil.
 
 `criarServicoCozinha` recebe uma função compatível com `api<T>` canônico. Não usa Fetch/Axios, URLs internas, tokens ou storage diretamente. Consulta `GET /api/cozinha/lotes` com signal; envia POST sem corpo para iniciar/finalizar. Retorno nulo ou snapshot inconsistente causa erro recuperável, sem renderizar dados inválidos. Não há endpoint público de remoção, entrega ou fechamento nesta feature.
 
@@ -47,6 +49,8 @@ O servidor fica separado do runner para evitar o timeout de encerramento de serv
 
 Evidência local em 01/12/2026: **9 testes Playwright aprovados**, typecheck/build/lint aprovados e detector Impeccable sem achados no painel. Verificados fluxo/duplo clique/foco, retirados, 503 após commit, erro transitório, resposta antiga após mutação, troca de sessão, pausa/retomada/encerramento do polling, 401/403, carregamento/vazio e resposta inválida. Capturas de 1920 px e 360 px com toque e texto longo foram inspecionadas; sem overflow horizontal e com alvos de toque de pelo menos 44 px.
 
-Limites: recorte isolado de RF08–RF10 e CT-06/11/14; ainda não ligado ao AuthContext/API/rotas de P3 ou Gateway. A SPA continua vazia até a composição. Não comprova fluxo com P1/P3 nem Kubernetes. Leitor de tela, Firefox, Safari e dispositivo físico não foram testados.
+Integração P2/P3 em 01/12/2026: quatro cenários adicionais de composição aprovados em `qa/cozinha-route.spec.ts`, além das regressões de autenticação/gerência (33 testes no total). Build/typecheck/lint aprovados. O teste `npm.cmd run test:gateway`, executado em `services/notificacoes/`, validou a SPA compilada em Chromium com Gateway, JWT, PostgreSQL, RabbitMQ e Cozinha reais: login/reload, fila, início/conclusão, autorização e logout. Desktop 1920 px e móvel 360 px inspecionados. [Reprodução e limites](../../../../docs/Backend/evidencias/P2-integracao-gateway.md).
+
+Limites: o produtor `pedido.criado` permanece fixture de teste; Pedidos/P1, entrega/fechamento e Kubernetes não foram exercitados. Leitor de tela, Firefox, Safari e dispositivo físico não foram testados. O resultado não encerra os CTs completos nem ratifica acordos da equipe.
 
 Referências: [cleanup e respostas obsoletas em React](https://react.dev/reference/react/useEffect), [cancelamento de leitura](https://developer.mozilla.org/en-US/docs/Web/API/AbortController) e contrato §7.3. Modern Web Guidance `accessibility`: anúncios reservados a mensagens significativas, sem transformar cada polling em uma live region.

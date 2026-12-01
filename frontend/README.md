@@ -1,6 +1,6 @@
 # Frontend do restaurante
 
-Base única React/TypeScript/Vite, organizada conforme o guia Kubernetes e o contrato §7.3. P2 entregou o [painel da Cozinha](src/features/cozinha/README.md) com serviço injetado e o cliente Socket.IO compartilhado. Rotas, sessão, HTTP/configuração comuns e demais telas ainda serão implementados/integrados por seus donos. `App.tsx` retorna `null`, portanto o navegador ainda abre uma página vazia; o painel foi validado em fixture isolada.
+SPA React/TypeScript/Vite organizada conforme o contrato §7.3. A base P3 fornece login, sessão validada, HTTP/configuração, proteção das rotas e gerência. O [painel da Cozinha](src/features/cozinha/README.md) está conectado em `/cozinha` pela composição, usando o transporte e a sessão comuns. Atendimento/Pedidos e a integração de alertas à tela do garçom continuam pendentes. [Evidência da conexão real com o Gateway](../docs/Backend/evidencias/P2-integracao-gateway.md).
 
 ## Ambiente e comandos
 
@@ -14,7 +14,7 @@ npm.cmd run lint
 npm.cmd run dev
 ```
 
-`build` executa a checagem TypeScript antes de gerar `dist/`. `dev` inicia o Vite; `preview` permite conferir o build local. O Gateway deverá servir `dist/` em produção, conforme a especificação; não há servidor Gateway implementado ainda.
+`build` executa a checagem TypeScript antes de gerar `dist/`. `dev` inicia o Vite e encaminha `/api` e `/config.json` para o Gateway em `localhost:8080`. O Gateway implementado em `services/gateway/` serve `dist/` e o fallback SPA. Credenciais e configuração dos serviços devem ser fornecidas em ambiente privado; iniciar Vite sozinho não disponibiliza os backends.
 
 ## Estrutura e propriedade
 
@@ -25,8 +25,8 @@ npm.cmd run dev
 | `shared/components/ui/` | Primitivas geradas pelo shadcn/Base UI | P3 |
 | `shared/components/`, `shared/layouts/`, `shared/hooks/`, `shared/lib/` | Componentes e utilitários transversais | P3 |
 | `shared/styles/index.css` | Tema e estilos globais | P3 |
-| `shared/contexts/`, `shared/routes/` | Futura sessão e proteção das rotas | P3 |
-| `shared/services/`, `shared/types/` | Futuros clientes e DTOs; socket/alertas pertencem a P2 | P3/P2 |
+| `shared/contexts/`, `shared/routes/` | Sessão e proteção das rotas | P3 |
+| `shared/services/`, `shared/types/` | Clientes e DTOs; socket/alertas pertencem a P2 | P3/P2 |
 | `features/auth/`, `features/gerente/` | Login e gerência | P3 |
 | `features/garcom/` | Mesas, comandas e pedidos | P1 |
 | `features/cozinha/` | Fila de preparo | P2 |

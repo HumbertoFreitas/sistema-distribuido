@@ -10,7 +10,8 @@
     "start": "node dist/main.js",
     "test": "tsx --test tests/*.test.ts",
     "test:imagens": "tsx --test tests/imagens.integration.ts",
-    "test:recuperacao": "tsx --test --test-concurrency=1 tests/recuperacao.integration.ts"
+    "test:recuperacao": "tsx --test --test-concurrency=1 tests/recuperacao.integration.ts",
+    "test:gateway": "node --import tsx --test tests/cozinha-gateway.integration.mjs"
   },
   "engines": {
     "node": ">=24.15.0 <25",

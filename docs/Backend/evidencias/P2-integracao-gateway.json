@@ -1,0 +1,15 @@
+{
+  "resultado": "aprovado",
+  "ambiente": "Docker descartável e Gateway local; Chromium com build SPA real",
+  "verificacoes": [
+    "login real e fila recebida por AMQP via Gateway",
+    "reload direto /cozinha com /me real e fallback SPA",
+    "iniciar/finalizar pelo navegador persistem pronto v2",
+    "Notificacoes aceita JWT do Gateway e alerta somente o garcom responsavel",
+    "360px sem overflow horizontal",
+    "rota interna bloqueada e backend nega perfil garcom",
+    "logout limpa sessao; sem erros JavaScript"
+  ],
+  "limpeza": "recursos exclusivos removidos",
+  "limite": "Produtor pedido.criado de teste; sem Pedidos/P1 e sem Kubernetes"
+}

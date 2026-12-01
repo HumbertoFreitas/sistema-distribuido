@@ -12,6 +12,8 @@ Responsável: Humberto. Fastify/TypeScript e Socket.IO, conforme [contrato §§5
 
 ## Executar
 
+O ensaio adicional `npm.cmd run test:gateway` valida a SPA compilada, login/JWT do Gateway e preparo real em Cozinha/PostgreSQL/RabbitMQ. Requer dependências também em Gateway/frontend, build em `frontend/dist`, Chromium do Playwright e Docker local. Usa recursos exclusivos descartáveis; [reprodução, evidência e limites](../../docs/Backend/evidencias/P2-integracao-gateway.md). Não substitui Pedidos/P1 ou Kubernetes.
+
 Na pasta `services/notificacoes/`, Node/npm nas versões fixadas:
 
 ```powershell

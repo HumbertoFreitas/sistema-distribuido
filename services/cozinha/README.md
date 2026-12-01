@@ -73,7 +73,7 @@ Execução em 01/12/2026 na branch `feat/p2-cozinha-notificacoes`, alterações 
 
 Segundo incremento: a mesma suíte com os dois DSNs explícitos aprovou **30 testes sem skips**, incluindo seis testes adicionais HTTP/AMQP reais: autorização, fluxo completo de preparo, consumidores independentes de pronto, retirada interna, rejeição de inválidas, 503 após commit e retomada automática no reinício. Foi injetada ausência de binding no broker real para verificar mandatory/confirm sem marcar publicação; publicação concorrente usou a mesma rotina serializada. Pika 1.5 fixado ainda suporta BlockingConnection, com aviso de depreciação para 2.0; a implementação mantém conexões privadas por thread e processamento curto, sem atualizar dependências neste incremento.
 
-Rastreia partes P2 de RF06–RF10, RN07/RN08 e CT-01/04/05/06/14/15. Os CT integrados com P1/P3 e Kubernetes continuam pendentes. Notificações/cliente Socket.IO e o [painel React](../../frontend/src/features/cozinha/README.md) foram implementados; falta compor o painel com sessão/API/rotas de P3. Gateway, projeção de Pedidos e cluster não foram exercitados.
+Rastreia partes P2 de RF06–RF10, RN07/RN08 e CT-01/04/05/06/14/15. Notificações/cliente Socket.IO e o [painel React](../../frontend/src/features/cozinha/README.md) foram implementados. Após integrar P3, o painel foi conectado à sessão/API/rotas e o [fluxo real pelo Gateway](../../docs/Backend/evidencias/P2-integracao-gateway.md) passou com navegador, PostgreSQL, RabbitMQ e alertas com JWT do Gateway. Projeção de Pedidos/P1 e Kubernetes continuam pendentes; os CTs completos não estão concluídos.
 
 ## Imagem e manifest P2
 
