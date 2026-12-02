@@ -2,9 +2,9 @@
 
 Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação · Sistemas Distribuídos (2026.2) · Prof. Anderson Almada.
 
-Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P2 — Cozinha e Notificações: Humberto.** P1 e P3 ainda aguardam atribuição nominal.
+Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P1 — Mesas, Pedidos e Dados: Railton Araújo Mororó.** **P2 — Cozinha e Notificações: Humberto.** P3 ainda aguarda atribuição nominal.
 
-**Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado. As branches P3 de Cardápio, Gateway, base autenticada e gerência foram incorporadas à main. O [painel React da Cozinha](frontend/src/features/cozinha/README.md) está conectado à sessão/API P3 e teve [fluxo pelo Gateway validado com serviços reais](docs/Backend/evidencias/P2-integracao-gateway.md). Pedidos/garçom e implantação Kubernetes permanecem pendentes; nenhum CT completo do sistema é declarado concluído.
+**Estado:** [Pedidos](services/pedidos/README.md) (nas branches `feat/p1-pedidos` → `feat/p1-mensageria` → `feat/p1-infra`) e [painel React do Garçom](frontend/src/features/garcom/README.md) (`feat/p1-garcom`) com domínio, PostgreSQL, gRPC, RabbitMQ, Socket.IO, Dockerfile/Kubernetes e [evidência P1 ponta a ponta no Minikube](docs/Backend/evidencias/P1-pedidos.md); [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado. As branches P3 de Cardápio, Gateway, base autenticada e gerência foram incorporadas à main. O [painel React da Cozinha](frontend/src/features/cozinha/README.md) está conectado à sessão/API P3 e teve [fluxo pelo Gateway validado com serviços reais](docs/Backend/evidencias/P2-integracao-gateway.md). Merge das branches P1 na `main`, `CT-14` integrado no cluster e ratificação Q2–Q5 permanecem pendentes; nenhum CT completo integrado na `main` é declarado concluído.
 
 ## Organização
 

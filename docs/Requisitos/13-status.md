@@ -4,7 +4,7 @@
 
 | Módulo | Responsável | Entregável | Situação |
 |---|---|---|---|
-| Mesas e Pedidos | P1 | API, regras, banco, gRPC cliente, AMQP, tela React garçom | A verificar |
+| Mesas e Pedidos | P1 — Railton Araújo Mororó | API, regras, banco, gRPC cliente, AMQP, tela React garçom | Backend, mensageria, Dockerfile/k8s e painel React entregues nas branches P1; 31 testes backend (Postgres/RabbitMQ reais), 4 Playwright e ensaio ponta a ponta local no Minikube aprovados. Merge na main e CT-14 no cluster pendentes |
 | Cozinha | P2 — Humberto | API, fila, eventos, painel React | Backend, imagem/manifests e painel entregues; 30 testes backend e 9 Playwright isolados aprovados. Composição frontend P3 e integração P1/P3 pendentes |
 | Notificações | P2 — Humberto | Consumo AMQP e Socket.IO, cliente de alerta TypeScript com P1 | Servidor e cliente compartilhado implementados; 9 testes locais aprovados. Integração da tela P1 e cluster pendentes |
 | Cardápio | P3 | CRUD REST e servidor gRPC | A verificar |
@@ -14,11 +14,11 @@
 
 ## Divisão de responsabilidades (sem cronograma)
 
-- **P1 — Mesas, Pedidos e Dados (4/5):** domínio de atendimento, integridade transacional, preço por gRPC, publicação/consumo AMQP e interface React do garçom. Prova regras RN01–RN10 aplicáveis e fluxo de várias rodadas. Entrega testes, Dockerfile e configuração de Kubernetes do serviço.
+- **P1 — Railton Araújo Mororó — Mesas, Pedidos e Dados (4/5):** domínio de atendimento, integridade transacional, preço por gRPC, publicação/consumo AMQP e interface React do garçom. Prova regras RN01–RN10 aplicáveis e fluxo de várias rodadas. Entrega testes, Dockerfile e configuração de Kubernetes do serviço.
 - **P2 — Humberto — Cozinha e Notificações (4,5/5):** fila e transições, mensageria, alertas direcionados, painel React de cozinha e cliente Socket.IO. Coordena topologia de RabbitMQ, contratos de eventos com P1, Dockerfiles/manifests dos dois serviços e testes de comunicação.
 - **P3 — Cardápio, Gateway e Kubernetes (4/5):** catálogo REST/gRPC, autenticação, estrutura React/Vite/Tailwind/shadcn, Axios, rotas/sessão, painel gerencial, infraestrutura Kubernetes, liderança técnica, integração Git e consolidação documental. Cada dono entrega sua própria configuração, não transfere todo deployment ou redação a P3.
 
-Escala de dificuldade estimada, não medição de tempo. P1 tem maior densidade de regras; P2 maior complexidade assíncrona; P3 maior diversidade e responsabilidade de integração. A base frontend compartilhada é responsabilidade de P3; cada membro implementa sua própria tela. As estimativas anteriores continuam indicativas; React e Kubernetes podem aumentar o esforço de P3 se a equipe não tiver experiência. P2 confirmado pelo próprio integrante; nomes de P1/P3 ainda serão preenchidos pela equipe.
+Escala de dificuldade estimada, não medição de tempo. P1 tem maior densidade de regras; P2 maior complexidade assíncrona; P3 maior diversidade e responsabilidade de integração. A base frontend compartilhada é responsabilidade de P3; cada membro implementa sua própria tela. As estimativas anteriores continuam indicativas; React e Kubernetes podem aumentar o esforço de P3 se a equipe não tiver experiência. P1 e P2 confirmados pelos próprios integrantes; nome de P3 ainda será preenchido pela equipe.
 
 ## Critérios de conclusão
 
@@ -68,3 +68,13 @@ Os dois cenários solicitados foram aprovados em Docker real: queda/retorno de R
 Após incorporar as quatro branches P3 à main, `/cozinha` passou a montar `PainelCozinha` com `AppShell`, `ProtectedRoute`, `useAuth` e `criarServicoCozinha(api)`. Serviço estável e chave opaca por geração de sessão; sem novo transporte, credencial na feature ou mudança de contrato. Quatro cenários de composição e regressões de autenticação/gerência aprovados (33 cenários), além de build/typecheck/lint do frontend.
 
 O ensaio `npm.cmd run test:gateway` em Notificações aprovou Chromium com build SPA, login/JWT e proxy Gateway, Cozinha/PostgreSQL e RabbitMQ reais: fila AMQP, início/conclusão com versão 2 persistida, reload direto com `/me`, perfil negado no backend, rota interna inacessível e logout. Notificações aceitou JWTs emitidos pelo Gateway e alertou somente o garçom responsável, com segundo cliente conectado sem receber o evento. Desktop 1920 px e móvel 360 px inspecionados; recursos Docker exclusivos removidos. [Evidência e reprodução](../Backend/evidencias/P2-integracao-gateway.md). Recorte RF08–RF11/UC-05/06 e CT-01/06/07/11/14; produtor Pedidos ainda é fixture, fluxo completo P1/tela de alertas/entrega e Kubernetes seguem pendentes. Não altera ratificação nem aceite humano.
+
+## Entrega P1 — Pedidos, painel do garçom e integração local no Minikube
+
+Railton Araújo Mororó assumiu P1 e entregou o backend `services/pedidos/` (domínio, migrations/seeds, API REST, JWT, cliente gRPC Cardápio, retirada interna Cozinha, outbox/RabbitMQ, Dockerfile e `k8s/pedidos.yaml` em `feat/p1-pedidos` → `feat/p1-mensageria` → `feat/p1-infra`), além do painel React do garçom em `feat/p1-garcom` ([README da feature](../../frontend/src/features/garcom/README.md) e [README do serviço](../../services/pedidos/README.md)).
+
+Na verificação local em 01/12/2026 ([evidência P1](../Backend/evidencias/P1-pedidos.md)):
+- `services/pedidos/` aprovou `31/31` testes em `pytest -v` (`0` falhas, `0` pulados) contra contêineres descartáveis reais de PostgreSQL 16 e RabbitMQ 4.2 (`test_postgres_real.py` e `test_amqp_real.py` incluídos).
+- `frontend/` em `feat/p1-garcom` aprovou `typecheck`, `build`, `lint` (`oxlint`: `0` warnings/errors) e `4/4` cenários Playwright (`qa/garcom-route.spec.ts` com APIs interceptadas).
+- As 5 imagens (`restaurante/pedidos:p1`, `cozinha:p2`, `notificacoes:p2`, `cardapio:p3`, `gateway:p3`) subiram no Minikube (`7/7` pods `1/1 Running`, `2/2` PVCs `Bound`) e aprovaram o fluxo real ponta a ponta via Gateway e Socket.IO (`CT-01–CT-13`, latências `<= 105,7 ms` e persistência pós-restart do pod `pedidos`).
+- Limites pendentes: merge das branches P1 na `main`, ensaio `CT-14` de queda do pod `rabbitmq` no próprio cluster, atribuição nominal de P3 e ratificação coletiva Q2–Q5.

@@ -10,7 +10,7 @@
 
 | Acordo | Baseline documental | Registro de aceite/alteração |
 |---|---|---|
-| Q1 | Funções P1/P2/P3 | P2: Humberto, confirmado pelo próprio integrante. P1/P3: nomes pendentes |
+| Q1 | Funções P1/P2/P3 | P1: Railton Araújo Mororó, confirmado pelo próprio integrante. P2: Humberto, confirmado pelo próprio integrante. P3: nome pendente |
 | Q2 / ADR-006/009 | Comanda e lotes; retirada confirmada enquanto aguarda | Pendente de ratificação |
 | Q3 / ADR-004/007 | Bancos lógicos separados; outbox simples e retry periódico | Pendente de ratificação |
 | Q4 / ADR-003/010 | Kubernetes confirmado; Minikube e manifests locais | Detalhes a ratificar |
