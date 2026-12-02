@@ -305,6 +305,7 @@ test("reutiliza mesmo loteId em sessionStorage após falha 503 e bloqueia ediç�
 
   await page.getByRole("button", { name: "Enviar lote para cozinha" }).click();
   await expect(page.getByRole("button", { name: "Tentar reenvio do lote" })).toBeVisible();
+  await expect(page.getByText("Publicação pendente.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Adicionar", exact: true })).toBeDisabled();
 
   const chaveStorage = `garcom:lote-pendente:${USUARIO.id}:${PEDIDO_1_ID}`;

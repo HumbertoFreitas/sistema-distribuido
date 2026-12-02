@@ -30,7 +30,7 @@ type EstadoAtendimento = {
 };
 
 type Comandos = {
-  ler: (pedidoAlvoId?: string | null) => Promise<void>;
+  atualizarManual: () => Promise<void>;
   selecionarMesa: (mesaId: string) => Promise<void>;
   abrirComanda: (mesaId: string) => Promise<void>;
   adicionarItem: (produtoId: string, quantidade: number) => Promise<void>;
@@ -116,6 +116,7 @@ export function useAtendimentoGarcom(
     let encerrado = false;
     let lendo = false;
     let mutando = false;
+    let erroDeMutacao = false;
     let geracaoLeitura = 0;
     let controller: AbortController | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -224,7 +225,7 @@ export function useAtendimentoGarcom(
           pedidoSelecionado: pedido,
           mesaSelecionadaId: pedido ? pedido.mesaId : mesaAtual?.id ?? null,
           desatualizado: false,
-          erro: null,
+          erro: erroDeMutacao ? atual.erro : null,
           atualizadoEm: new Date().toISOString(),
           lotePendenteId: pendencia.lotePendenteId,
           confirmacaoIncerta: pendencia.confirmacaoIncerta,
@@ -234,7 +235,11 @@ export function useAtendimentoGarcom(
         if (!tratarAcesso(erro)) {
           publicar({
             desatualizado: atual.mesas !== null,
-            erro: "Não foi possível atualizar os dados. Confira a conexão antes de repetir ações.",
+            ...(!erroDeMutacao || !atual.erro
+              ? {
+                  erro: "Não foi possível atualizar os dados. Confira a conexão antes de repetir ações.",
+                }
+              : {}),
           });
         }
       } finally {
@@ -250,11 +255,13 @@ export function useAtendimentoGarcom(
     async function executarMutacao(fn: () => Promise<void>) {
       if (encerrado || atual.bloqueado || mutando) return;
       mutando = true;
+      erroDeMutacao = false;
       interromperLeitura();
       publicar({ ocupado: true, atualizando: false, erro: null, aviso: null });
       try {
         await fn();
       } catch (erro) {
+        erroDeMutacao = true;
         if (!encerrado) {
           tratarAcesso(erro);
         }
@@ -268,8 +275,16 @@ export function useAtendimentoGarcom(
     }
 
     comandoRef.current = {
-      ler,
+      async atualizarManual() {
+        if (encerrado || atual.bloqueado || mutando) return;
+        erroDeMutacao = false;
+        interromperLeitura();
+        await ler();
+      },
       async selecionarMesa(mesaId: string) {
+        if (encerrado || atual.bloqueado || mutando) return;
+        erroDeMutacao = false;
+        interromperLeitura();
         const mesa = atual.mesas?.find(m => m.id === mesaId) ?? null;
         const pendencia =
           usuarioId && mesa?.pedidoId ? lerLotePendente(usuarioId, mesa.pedidoId) : null;
@@ -428,6 +443,9 @@ export function useAtendimentoGarcom(
         });
       },
       async abrirPedidoAlerta(pedidoId: string) {
+        if (encerrado || atual.bloqueado || mutando) return;
+        erroDeMutacao = false;
+        interromperLeitura();
         const mesa = atual.mesas?.find(m => m.pedidoId === pedidoId) ?? null;
         publicar({ mesaSelecionadaId: mesa?.id ?? atual.mesaSelecionadaId });
         await ler(pedidoId);
@@ -484,7 +502,7 @@ export function useAtendimentoGarcom(
     await comandoRef.current?.selecionarMesa(mesaId);
   }, []);
   const atualizarAgora = useCallback(async () => {
-    await comandoRef.current?.ler();
+    await comandoRef.current?.atualizarManual();
   }, []);
   const abrirComanda = useCallback(async (mesaId: string) => {
     await comandoRef.current?.abrirComanda(mesaId);
