@@ -74,7 +74,8 @@ class Publicador:
                             ),
                         )
                         self.repo.marcar_publicado(evento.eventId)
-                        logger.info("publicado loteId=%s eventId=%s", lote_id, evento.eventId)
+                        logger.info("publicado pedidoId=%s loteId=%s eventId=%s tipo=%s versao=%s",
+                                    evento.pedidoId, lote_id, evento.eventId, evento.tipo, evento.versao)
                 return True
             except (pika.exceptions.AMQPError, OSError, psycopg.Error) as erro:
                 # Exceções de drivers podem conter DSNs; registrar somente a classe.
@@ -142,7 +143,9 @@ class Trabalhadores:
                             channel.basic_reject(metodo.delivery_tag, requeue=False)
                         else:
                             channel.basic_ack(metodo.delivery_tag)
-                            logger.info("recebido loteId=%s eventId=%s", evento.loteId, evento.eventId)
+                            logger.info("recebido pedidoId=%s loteId=%s eventId=%s tipo=%s versao=%s",
+                                        evento.pedidoId, evento.loteId, evento.eventId,
+                                        evento.tipo, evento.versao)
                     channel.cancel()
             except (pika.exceptions.AMQPError, OSError, psycopg.Error) as erro:
                 # Fechar a conexão reencaminha não confirmadas; esperar evita hot loop.

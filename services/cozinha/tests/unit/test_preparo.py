@@ -100,6 +100,17 @@ class PreparoTests(unittest.TestCase):
         ids = [str(item.id) for item in recebido.snapshot().itens]
         self.assertEqual(ids, sorted(ids))
 
+    def test_ids_externos_exigem_uuid_canonico(self):
+        original = self.inicial.model_dump(mode="json")
+        for campo in ("loteId", "pedidoId", "garcomId", "eventId"):
+            for invalido in ("AAAAAAAA-AAAA-4AAA-8AAA-AAAAAAAAAAAA", original[campo].replace("-", ""),
+                             "{" + original[campo] + "}", "urn:uuid:" + original[campo]):
+                with self.subTest(campo=campo, valor=invalido), self.assertRaises(ValidationError):
+                    EventoPreparo.model_validate({**original, campo: invalido})
+        original["itens"][0]["id"] = "{" + original["itens"][0]["id"] + "}"
+        with self.assertRaises(ValidationError):
+            EventoPreparo.model_validate(original)
+
     def test_envelopes_invalidos(self):
         alteracoes = [
             {"mesaNumero": True}, {"mesaNumero": 0}, {"mesaNumero": MAX_INT + 1},

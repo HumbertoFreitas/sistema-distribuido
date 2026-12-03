@@ -1,5 +1,31 @@
 # Cozinha — P2
 
+## Correlação P2 (03/12/2026)
+
+A aplicação configura somente o logger `cozinha` em INFO, com handler próprio e sem
+propagação ao logger raiz. Drivers não são habilitados em INFO. Recebimento AMQP
+(após persistência/ACK) e publicação confirmada registram `pedidoId`, `loteId`,
+`eventId`, `tipo` e `versao`; a operação HTTP registra o snapshot já gravado antes
+de tentar publicar. Uma linha `operacao_gravada` não comprova publicação.
+Logs não incluem tokens, DSNs, nomes de produtos ou corpos de requisição.
+
+Testes locais de observabilidade verificam INFO ativo, configuração idempotente,
+correlação e ausência de credenciais em falha do publicador. O ensaio integrado
+com Pedidos real está descrito no [README de Notificações](../notificacoes/README.md#ensaio-integrado-com-pedidos-real).
+O ensaio integrado atual passou no Minikube em 03/12/2026, nos modos normal e de queda/retomada do RabbitMQ. Logs P2 foram observados; CT-15 completo ainda depende da correlação gRPC/consumidor P1.
+
+## Conferência de contrato (03/12/2026)
+
+IDs recebidos em HTTP e nos envelopes exigem UUID canônico (minúsculas e hífens),
+como o cliente e Notificações já exigiam. Hexadecimal sem hífens, maiúsculas,
+chaves e URN são recusados; objetos UUID internos do banco/domínio continuam
+aceitos. HTTP devolve 400 VALIDATION_ERROR antes de chamar a mutação.
+
+A suíte atual aprovou 20 testes locais, incluindo quatro testes ASGI em memória
+para UUID, autenticação e erros HTTP, além dos testes de domínio e logs. As 17
+integrações PostgreSQL/AMQP foram explicitamente puladas sem DSNs descartáveis;
+esses novos testes não substituem os ensaios reais históricos ou o aceite integrado.
+
 Responsável: **Humberto**. Implementação local, conforme [perfil P2](../../docs/Agentes/P2-cozinha-notificacoes.md) e [contrato](../../docs/API/Contrato_API.md), §§4.4, 5 e 7.2.
 
 ## Implementado
@@ -73,7 +99,7 @@ Execução em 01/12/2026 na branch `feat/p2-cozinha-notificacoes`, alterações 
 
 Segundo incremento: a mesma suíte com os dois DSNs explícitos aprovou **30 testes sem skips**, incluindo seis testes adicionais HTTP/AMQP reais: autorização, fluxo completo de preparo, consumidores independentes de pronto, retirada interna, rejeição de inválidas, 503 após commit e retomada automática no reinício. Foi injetada ausência de binding no broker real para verificar mandatory/confirm sem marcar publicação; publicação concorrente usou a mesma rotina serializada. Pika 1.5 fixado ainda suporta BlockingConnection, com aviso de depreciação para 2.0; a implementação mantém conexões privadas por thread e processamento curto, sem atualizar dependências neste incremento.
 
-Rastreia partes P2 de RF06–RF10, RN07/RN08 e CT-01/04/05/06/14/15. Notificações/cliente Socket.IO e o [painel React](../../frontend/src/features/cozinha/README.md) foram implementados. Após integrar P3, o painel foi conectado à sessão/API/rotas e o [fluxo real pelo Gateway](../../docs/Backend/evidencias/P2-integracao-gateway.md) passou com navegador, PostgreSQL, RabbitMQ e alertas com JWT do Gateway. Projeção de Pedidos/P1 e Kubernetes continuam pendentes; os CTs completos não estão concluídos.
+Rastreia partes P2 de RF06-RF10, RN07/RN08 e CT-01/04/05/06/14/15. Notificações/cliente Socket.IO e o [painel React](../../frontend/src/features/cozinha/README.md) foram implementados. Após integrar P3, o painel foi conectado à sessão/API/rotas e o [fluxo real pelo Gateway](../../docs/Backend/evidencias/P2-integracao-gateway.md) passou com navegador, PostgreSQL, RabbitMQ e alertas com JWT do Gateway. Naquela rodada, o produtor Pedidos era fixture; não se tratava do fluxo completo P1.
 
 ## Imagem e manifest P2
 
@@ -83,7 +109,7 @@ Construção Linux e readiness reais aprovadas em 01/12/2026. A imagem foi exerc
 
 O contexto minikube existe, mas sua API local estava indisponível; dry-run não conseguiu baixar OpenAPI. Manifests preparados, sem validação pelo cluster/aplicação. P3 ainda deve entregar namespace, infraestrutura, ConfigMap/Secrets e carregar imagens no Minikube antes da integração.
 
-Atualização de 01/12/2026 após entrega da infraestrutura P3: Cozinha e Notificações foram implantadas e validadas no Minikube junto a Gateway, Cardápio, PostgreSQL e RabbitMQ. O painel executou preparo real pelo Gateway; snapshot completo preservado após restart de Cozinha e PostgreSQL, com os mesmos PVCs. Imagens/manifests próprios foram compatíveis com a configuração comum. [Evidência e reprodução P2 no cluster](../../docs/Backend/evidencias/P2-kubernetes.md). O registro anterior descreve a tentativa inicial; Pedidos e aceite completo continuam pendentes.
+Atualização de 01/12/2026 após entrega da infraestrutura P3: Cozinha e Notificações foram implantadas e validadas no Minikube junto a Gateway, Cardápio, PostgreSQL e RabbitMQ. O painel executou preparo real pelo Gateway; snapshot completo preservado após restart de Cozinha e PostgreSQL, com os mesmos PVCs. Imagens/manifests próprios foram compatíveis com a configuração comum. [Evidência e reprodução P2 no cluster](../../docs/Backend/evidencias/P2-kubernetes.md). O registro anterior descreve a tentativa inicial. Pedidos e painel do garçom já estão no código atual; [P1 registra um ensaio integrado anterior](../../docs/Backend/evidencias/P1-pedidos.md). Em 03/12/2026, a combinação atual passou no ensaio integrado normal e com queda/retomada do RabbitMQ, no fluxo real pela interface e em três corridas retirada/início; snapshots completos de Pedidos/Cozinha sobreviveram a restart com lote em preparo. Evidências desta rodada permanecem no pacote local de entrega, fora do Git. CT-14 não cobre todas as injeções; correlação completa CT-15 e aceite da equipe seguem pendentes. A primeira inclusão gRPC após início/restart de Pedidos apresentou timeout, com sucesso posterior; investigação depende de P1/P3.
 
 ## Recuperação e persistência após crash
 

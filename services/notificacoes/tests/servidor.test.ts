@@ -21,6 +21,8 @@ async function aguardar(condicao: () => boolean | Promise<boolean>, limite = 700
 
 test("Socket.IO e RabbitMQ reais de Notificações", { skip: !amqpUrl }, async t => {
   const { app } = await criarServidor({ amqpUrl: amqpUrl!, jwtSecret, allowedOrigin });
+  const logs: unknown[] = [];
+  t.mock.method(app.log, "info", (campos: unknown) => { logs.push(campos); });
   const clientes: Socket[] = [];
   let fecharBroker: (() => Promise<void>) | undefined;
   t.after(async () => {
@@ -93,6 +95,13 @@ test("Socket.IO e RabbitMQ reais de Notificações", { skip: !amqpUrl }, async t
     await aguardar(() => recebidosA.length === 2);
     assert.equal(recebidosB.length, 0);
     assert.deepEqual(recebidosA[0], recebidosA[1]);
+    assert.deepEqual(logs.filter(entry => typeof entry === "object" && entry !== null &&
+      "eventId" in entry && entry.eventId === pronto.eventId), [
+      { acao: "socket_emitido", pedidoId: pronto.pedidoId, loteId: pronto.loteId,
+        eventId: pronto.eventId, tipo: pronto.tipo, versao: pronto.versao },
+      { acao: "socket_emitido", pedidoId: pronto.pedidoId, loteId: pronto.loteId,
+        eventId: pronto.eventId, tipo: pronto.tipo, versao: pronto.versao },
+    ]);
     clienteA.disconnect(); clienteB.disconnect();
   });
 

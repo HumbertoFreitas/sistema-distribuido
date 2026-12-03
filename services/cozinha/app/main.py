@@ -1,7 +1,6 @@
 import asyncio
 import logging
 from contextlib import asynccontextmanager
-from uuid import UUID
 
 import psycopg
 from fastapi import Depends, FastAPI
@@ -11,14 +10,16 @@ from starlette.exceptions import HTTPException
 
 from app.api.auth import exigir_cozinha, exigir_interno, exigir_sem_corpo
 from app.config import Configuracao
-from app.domain.preparo import ErroPreparo, SnapshotCozinha
+from app.domain.preparo import ErroPreparo, IdCanonico, SnapshotCozinha
 from app.infrastructure.mensageria import Publicador, Trabalhadores
 from app.infrastructure.repositorio import RepositorioPreparo
+from app.observabilidade import configurar_logs
 
 logger = logging.getLogger("cozinha.http")
 
 
 def criar_app(config: Configuracao | None = None) -> FastAPI:
+    configurar_logs()
     config = config or Configuracao.do_ambiente()
     repo = RepositorioPreparo(config.database_url)
     publicador = Publicador(repo, config.amqp_url)
@@ -80,6 +81,8 @@ def criar_app(config: Configuracao | None = None) -> FastAPI:
 
     def mudar(lote_id, acao, item_id=None):
         snapshot = repo.alterar(lote_id, acao, item_id)
+        logger.info("operacao_gravada acao=%s pedidoId=%s loteId=%s versao=%s status=%s",
+                    acao, snapshot.pedidoId, snapshot.loteId, snapshot.versao, snapshot.status)
         if not publicador.publicar_lote(lote_id):
             raise ErroPreparo(503, "DEPENDENCY_UNAVAILABLE",
                               "Operação gravada; publicação pendente. Consulte ou repita a mesma operação.")
@@ -87,17 +90,17 @@ def criar_app(config: Configuracao | None = None) -> FastAPI:
 
     @app.post("/api/cozinha/lotes/{id}/iniciar",
               dependencies=[Depends(exigir_cozinha), Depends(exigir_sem_corpo)])
-    def iniciar(id: UUID) -> SnapshotCozinha:
+    def iniciar(id: IdCanonico) -> SnapshotCozinha:
         return mudar(id, "iniciar")
 
     @app.post("/api/cozinha/lotes/{id}/finalizar",
               dependencies=[Depends(exigir_cozinha), Depends(exigir_sem_corpo)])
-    def finalizar(id: UUID) -> SnapshotCozinha:
+    def finalizar(id: IdCanonico) -> SnapshotCozinha:
         return mudar(id, "finalizar")
 
     @app.delete("/interno/lotes/{id}/itens/{itemId}",
                 dependencies=[Depends(exigir_interno), Depends(exigir_sem_corpo)])
-    def retirar(id: UUID, itemId: UUID) -> SnapshotCozinha:
+    def retirar(id: IdCanonico, itemId: IdCanonico) -> SnapshotCozinha:
         return mudar(id, "retirar", itemId)
 
     return app

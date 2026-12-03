@@ -4,7 +4,22 @@ from datetime import UTC, datetime
 from typing import Annotated, Literal, Self
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, field_validator, model_validator
+
+
+def validar_uuid_canonico(value: object) -> UUID:
+    # Objetos UUID vêm do banco/domínio; strings recebidas devem manter o contrato.
+    if isinstance(value, UUID):
+        return value
+    if not isinstance(value, str):
+        raise ValueError("ID deve ser UUID canônico.")
+    convertido = UUID(value)
+    if str(convertido) != value:
+        raise ValueError("ID deve ser UUID canônico.")
+    return convertido
+
+
+IdCanonico = Annotated[UUID, BeforeValidator(validar_uuid_canonico)]
 
 MAX_INT = 2_147_483_647
 Positivo = Annotated[int, Field(strict=True, ge=1, le=MAX_INT)]
@@ -27,7 +42,7 @@ class Modelo(BaseModel):
 
 
 class ItemPreparo(Modelo):
-    id: UUID
+    id: IdCanonico
     nomeProduto: Annotated[str, Field(strict=True, min_length=1)]
     quantidade: Positivo
     removido: Annotated[bool, Field(strict=True)]
@@ -41,10 +56,10 @@ class ItemPreparo(Modelo):
 
 
 class SnapshotCozinha(Modelo):
-    loteId: UUID
-    pedidoId: UUID
+    loteId: IdCanonico
+    pedidoId: IdCanonico
     mesaNumero: Positivo
-    garcomId: UUID
+    garcomId: IdCanonico
     status: Estado
     versao: Versao
     criadoEm: datetime
@@ -77,7 +92,7 @@ class SnapshotCozinha(Modelo):
 
 
 class EventoPreparo(SnapshotCozinha):
-    eventId: UUID
+    eventId: IdCanonico
     tipo: TipoEvento
     ocorridoEm: datetime
 

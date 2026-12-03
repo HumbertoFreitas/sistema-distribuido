@@ -1,4 +1,4 @@
-import Fastify from "fastify";
+import Fastify, { LogController } from "fastify";
 import fastifyJwt from "@fastify/jwt";
 import { connect } from "amqplib";
 import type { Channel, ChannelModel } from "amqplib";
@@ -18,7 +18,8 @@ const bindings = {
 
 export async function criarServidor(config: Configuracao) {
   const app = Fastify({
-    logger: false,
+    logger: { level: "info", base: undefined },
+    logController: new LogController({ disableRequestLogging: true }),
     ajv: { customOptions: { coerceTypes: false, useDefaults: false, removeAdditional: false } },
   });
   await app.register(fastifyJwt, { secret: config.jwtSecret, verify: { algorithms: ["HS256"] } });
@@ -103,6 +104,10 @@ export async function criarServidor(config: Configuracao) {
               eventId: evento.eventId, pedidoId: evento.pedidoId, loteId: evento.loteId,
               mesaNumero: evento.mesaNumero, status: "pronto",
             });
+            // Emissão aos sockets ativos não comprova recebimento nem replay offline.
+            app.log.info({ acao: "socket_emitido", pedidoId: evento.pedidoId,
+              loteId: evento.loteId, eventId: evento.eventId, tipo: evento.tipo,
+              versao: evento.versao }, "tentativa de alerta");
             consumidor.ack(mensagem);
           } catch {
             pronto = false;
@@ -134,7 +139,22 @@ export async function criarServidor(config: Configuracao) {
   app.addHook("onClose", (_app, done) => { io.close(() => done()); });
   app.get("/health", () => ({ status: "ok" }));
   app.get("/ready", (_request, reply) => reply.code(pronto ? 200 : 503).send({ status: pronto ? "ok" : "not_ready" }));
-  app.setNotFoundHandler((_request, reply) => reply.code(404).send({ error: { code: "NOT_FOUND", message: "Rota não encontrada." } }));
-  app.setErrorHandler((_error, _request, reply) => reply.code(500).send({ error: { code: "INTERNAL_ERROR", message: "Erro interno." } }));
+  app.setNotFoundHandler((request, reply) => {
+    const path = request.url.split("?")[0];
+    if (path === "/health" || path === "/ready") {
+      return reply.header("Allow", "GET, HEAD").code(405).send({ error: {
+        code: "METHOD_NOT_ALLOWED", message: "Método não permitido.",
+      } });
+    }
+    return reply.code(404).send({ error: { code: "NOT_FOUND", message: "Rota não encontrada." } });
+  });
+  app.setErrorHandler((error, _request, reply) => {
+    // Erros de parse/tamanho/tipo do framework são entradas inválidas, não falhas internas.
+    const status = (error as { statusCode?: number }).statusCode;
+    if (status === 400 || status === 413 || status === 415) {
+      return reply.code(400).send({ error: { code: "VALIDATION_ERROR", message: "Corpo da requisição inválido." } });
+    }
+    return reply.code(500).send({ error: { code: "INTERNAL_ERROR", message: "Erro interno." } });
+  });
   return { app, io };
 }
