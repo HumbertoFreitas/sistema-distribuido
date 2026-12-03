@@ -2,7 +2,7 @@
 
 **Decisão confirmada:** Kubernetes. Infraestrutura P3 e serviços P2 foram executados no Minikube local; evidências [P3](evidencias/P3-implantacao.md) e [P2](evidencias/P2-kubernetes.md). P3 coordena; cada integrante mantém as imagens/manifests de seus serviços. A execução parcial não conclui os CTs completos.
 
-**Estado dos arquivos:** Dockerfiles/manifests de Cardápio, Gateway, Cozinha e Notificações, infraestrutura PostgreSQL/RabbitMQ com PVCs, bootstrap e preparação privada de Secrets estão implementados. `scripts/implantar-minikube.ps1` constrói/carrega os quatro serviços, aplica a infraestrutura e aguarda rollouts. `k8s/secret.example.yaml` contém somente chaves sem credenciais. Pedidos ainda é placeholder e é ignorado explicitamente; o fluxo completo depende de P1.
+**Estado dos arquivos:** Dockerfiles/manifests dos cinco serviços, infraestrutura PostgreSQL/RabbitMQ com PVCs, bootstrap e preparação privada de Secrets estão implementados. `scripts/implantar-minikube.ps1` constrói/carrega Cardápio, Gateway, Cozinha e Notificações, aplica os manifests e aguarda rollouts. A imagem Pedidos deve ser construída/carregada separadamente antes de executar o script (comandos na seção 3). `k8s/secret.example.yaml` contém somente chaves sem credenciais. A evidência P2 registra uma rodada anterior sem Pedidos; a entrega P1 já está incorporada ao código atual.
 
 ## 1. Organização proposta do repositório
 
@@ -38,7 +38,7 @@ restaurante/
 ├── AGENTS.md
 ├── docs/                       # inclui API/cardapio.proto (fonte única)
 ├── .dockerignore                # excluir segredos, .git e caches; preservar frontend e proto
-├── k8s/                        # manifests executáveis; pedidos ainda placeholder
+├── k8s/                        # manifests executáveis dos cinco serviços e infraestrutura
 │   ├── namespace.yaml
 │   ├── configmap.yaml
 │   ├── secret.example.yaml      # nomes de chaves, sem valores
@@ -126,6 +126,8 @@ Pré-condições: Docker, kubectl e Minikube disponíveis; dependências de Gate
 minikube start --driver=docker
 kubectl apply -f k8s/namespace.yaml
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/preparar-secrets.ps1
+docker build -f services/pedidos/Dockerfile -t restaurante/pedidos:p1 .
+minikube image load restaurante/pedidos:p1
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/implantar-minikube.ps1
 ```
 

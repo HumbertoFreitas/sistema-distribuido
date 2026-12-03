@@ -2,9 +2,11 @@
 
 Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação · Sistemas Distribuídos (2026.2) · Prof. Anderson Almada.
 
-Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P2 — Cozinha e Notificações: Humberto.** P1 e P3 ainda aguardam atribuição nominal.
+Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P1 — Mesas, Pedidos e Dados: Railton Araújo Mororó.** **P2 — Cozinha e Notificações: Humberto.** P3 ainda aguarda atribuição nominal.
 
-**Estado:** [Cozinha](services/cozinha/README.md) com domínio, PostgreSQL, API e RabbitMQ; [Notificações](services/notificacoes/README.md) com Socket.IO autenticado e cliente compartilhado. As branches P3 de Cardápio, Gateway, base autenticada, gerência e infraestrutura foram incorporadas à main. O [painel React da Cozinha](frontend/src/features/cozinha/README.md) está conectado à sessão/API P3 e teve [fluxo pelo Gateway validado com serviços reais](docs/Backend/evidencias/P2-integracao-gateway.md). [P2 também foi validado no Minikube](docs/Backend/evidencias/P2-kubernetes.md), incluindo alertas e persistência após reinícios. Pedidos/garçom e aceite completo do sistema permanecem pendentes.
+**Estado:** [Pedidos](services/pedidos/README.md) e [painel React do Garçom](frontend/src/features/garcom/README.md) implementados, com [evidência P1 ponta a ponta no Minikube](docs/Backend/evidencias/P1-pedidos.md). As entregas P1 e P3 (Cardápio, Gateway, base autenticada, gerência e infraestrutura) já foram incorporadas à `main`. [Cozinha](services/cozinha/README.md), [Notificações](services/notificacoes/README.md) e [painel React da Cozinha](frontend/src/features/cozinha/README.md) têm [integração pelo Gateway](docs/Backend/evidencias/P2-integracao-gateway.md) e [validação P2 no Minikube](docs/Backend/evidencias/P2-kubernetes.md), incluindo alertas e persistência após reinícios. Esta branch reúne as entregas da `main` e o incremento Kubernetes P2, preservando código e evidências dos dois responsáveis.
+
+Permanecem pendentes o `CT-14` integrado no cluster, a ratificação Q2–Q5 e o aceite completo do conjunto. A atualização Git não representa nova execução dos testes de integração.
 
 ## Organização
 
@@ -99,7 +101,7 @@ O comando permite executar este script apenas no processo aberto, sem alterar a 
 | Gateway | Fastify, plugins JWT/proxy/static, bcrypt; TypeScript/tsx |
 | Notificações | Fastify, plugin JWT, Socket.IO, amqplib; TypeScript/tsx |
 
-Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. A SPA já monta login, gerência e cozinha; a rota de atendimento aguarda P1. Cardápio e Gateway possuem código incorporado das branches P3. Os CT-01–15 completos dependem das implementações restantes e da integração em Kubernetes.
+Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação de dependências não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. A SPA monta login, atendimento do garçom, gerência e cozinha. Os cinco serviços possuem implementação; os CT-01–15 completos e o aceite dependem da validação conjunta do estado atual em Kubernetes.
 
 Cozinha e Notificações têm Dockerfiles executáveis, imagens construídas/testadas localmente e manifests próprios; instruções nos READMEs dos serviços. Dockerfiles dos demais serviços ainda são preparações comentadas.
 

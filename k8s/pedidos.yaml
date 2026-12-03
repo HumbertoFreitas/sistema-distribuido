@@ -1,7 +1,101 @@
-# Preparação: sem recursos Kubernetes aplicáveis nesta etapa.
-# P1: Deployment e Service pedidos, namespace restaurante, porta HTTP 8000.
-# Uma réplica, estratégia Recreate e um processo de aplicação.
-# Imagem construída com services/pedidos/Dockerfile e contexto na raiz.
-# ConfigMap: CARDAPIO_GRPC_TARGET e COZINHA_URL.
-# Secret: PEDIDOS_DATABASE_URL como DATABASE_URL; JWT_SECRET, INTERNAL_SERVICE_TOKEN, AMQP_URL.
-# Probes /health e /ready conforme guia; falha do broker não deve impedir consultas.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pedidos
+  namespace: restaurante
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: pedidos
+  template:
+    metadata:
+      labels:
+        app: pedidos
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: pedidos
+          image: restaurante/pedidos:p1
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: CARDAPIO_GRPC_TARGET
+              valueFrom:
+                configMapKeyRef:
+                  name: restaurante-config
+                  key: CARDAPIO_GRPC_TARGET
+            - name: COZINHA_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: restaurante-config
+                  key: COZINHA_URL
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: PEDIDOS_DATABASE_URL
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: JWT_SECRET
+            - name: INTERNAL_SERVICE_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: INTERNAL_SERVICE_TOKEN
+            - name: AMQP_URL
+              valueFrom:
+                secretKeyRef:
+                  name: restaurante-secrets
+                  key: AMQP_URL
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 36
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pedidos
+  namespace: restaurante
+spec:
+  type: ClusterIP
+  selector:
+    app: pedidos
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
