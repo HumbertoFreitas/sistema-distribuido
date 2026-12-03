@@ -38,10 +38,16 @@ const ROTULO_STATUS_LOTE: Record<StatusLotePedido, string> = {
   cancelado: "Cancelado",
 };
 
+function classeStatusLote(status: StatusLotePedido): string {
+  if (status === "aguardando_preparacao") return "border-warning/30 bg-warning-subtle text-warning";
+  if (status === "em_preparacao") return "border-info/30 bg-info-subtle text-info";
+  if (status === "pronto") return "border-success/30 bg-success-subtle text-success";
+  return "";
+}
+
 function varianteStatusLote(
   status: StatusLotePedido,
 ): "default" | "secondary" | "destructive" | "outline" {
-  if (status === "pronto") return "default";
   if (status === "cancelado") return "destructive";
   if (status === "entregue") return "secondary";
   return "outline";
@@ -209,7 +215,7 @@ export function PainelGarcom({
       {estado.alertas.length > 0 && (
         <section aria-label="Alertas de pratos prontos" className="space-y-2">
           {estado.alertas.map(alerta => (
-            <Alert key={alerta.eventId} className="border-primary/40 bg-primary/5">
+            <Alert key={alerta.eventId} className="border-primary/40 bg-accent">
               <Bell className="size-4 text-primary" aria-hidden="true" />
               <AlertTitle>
                 {formatMesaNumero(alerta.mesaNumero)} · Lote {formatShortId(alerta.loteId)} pronto!
@@ -265,7 +271,7 @@ export function PainelGarcom({
                   <div
                     key={mesa.id}
                     className={`rounded-xl border p-4 transition-colors ${
-                      selecionada ? "border-primary bg-primary/5" : "bg-card"
+                      selecionada ? "border-primary bg-accent" : "bg-card"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
@@ -361,7 +367,7 @@ export function PainelGarcom({
                         <Label htmlFor="garcom-produto">Produto disponível</Label>
                         <select
                           id="garcom-produto"
-                          className="flex h-10 w-full rounded-lg border border-input bg-background px-3 py-2 text-base sm:text-sm"
+                          className="ui-touch-target flex h-10 w-full rounded-lg border border-input bg-card px-3 py-2 text-base sm:text-sm"
                           value={produtoAtivoId}
                           onChange={event => setProdutoSelecionadoId(event.target.value)}
                           disabled={bloqueioEdicaoRascunho || estado.produtos.length === 0}
@@ -438,7 +444,7 @@ export function PainelGarcom({
                         className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm"
                       >
                         <div className="min-w-0">
-                          <p className="font-medium">
+                          <p className="font-medium break-words [overflow-wrap:anywhere]">
                             {item.quantidade}x {item.nomeProduto}
                           </p>
                           <p className="text-xs text-muted-foreground tabular-nums">
@@ -487,7 +493,10 @@ export function PainelGarcom({
                               <span className="text-sm font-semibold">
                                 Lote {formatShortId(lote.id)}
                               </span>
-                              <Badge variant={varianteStatusLote(lote.status)}>
+                              <Badge
+                                variant={varianteStatusLote(lote.status)}
+                                className={classeStatusLote(lote.status)}
+                              >
                                 {ROTULO_STATUS_LOTE[lote.status]}
                               </Badge>
                               {lote.envioPendente && (
@@ -516,7 +525,7 @@ export function PainelGarcom({
                                 className="flex flex-wrap items-center justify-between gap-2"
                               >
                                 <span
-                                  className={`tabular-nums ${
+                                  className={`min-w-0 break-words [overflow-wrap:anywhere] tabular-nums ${
                                     item.removido ? "line-through text-muted-foreground" : ""
                                   }`}
                                 >
