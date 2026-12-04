@@ -139,8 +139,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RNF01 |
 | Passos | Com cluster pronto e seed pequeno, medir 10 consultas autenticadas de cada rota de mesas, produtos e fila; registrar ambiente, valores e máximos. |
 | Esperado | Cada consulta normal ≤2 s conforme RNF01; se exceder registrar falha e condições, sem ocultar. |
-| Obtido / evidência | Medido contra o Minikube via `port-forward` (`docs/Backend/evidencias/P1-pedidos.md`, 10 amostras por rota): `GET /api/mesas` máx. **78,9 ms**, `GET /api/produtos` máx. **105,7 ms**, `GET /api/cozinha/lotes` máx. **100,3 ms** (todas `<= 2000 ms`). |
-| Situação | Parcial (validado em integração local P1+P2+P3 no Minikube; aguarda merge das branches P1 na main) |
+| Obtido / evidência | Medido contra o Minikube via `port-forward` (`docs/Backend/evidencias/P1-pedidos.md` e consolidação integrada final em `docs/Backend/evidencias/P3-integracao-final.md`, 10 amostras autenticadas por rota): `GET /api/mesas` máx. **45,04 ms** (média `32,46 ms`), `GET /api/produtos` máx. **57,52 ms** (média `33,56 ms`), `GET /api/cozinha/lotes` máx. **42,36 ms** (média `30,93 ms`) — todas `<= 2000 ms`. |
+| Situação | Aprovado (validado na base integrada P1+P2+P3 no Minikube em 2026-12-03) |
 
 ### CT-13: Kubernetes, reinício e reprodução
 
@@ -150,8 +150,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | RNF03, SD01, SD03, SD04 |
 | Passos | Instalar no cluster limpo pelo README, construir imagem Gateway com build Vite e dependências npm fixadas; kubectl get pods,svc,pvc; reiniciar pod de Pedidos/Cozinha; consultar registros; repetir fluxo; verificar persistência do catálogo e da fila, identidade do broker e impedimento de acesso de cada usuário aos outros dois bancos de domínio. |
 | Esperado | Serviços e PVC prontos; dados persistidos; comunicação volta após restart; anotar downtime. |
-| Obtido / evidência | [Recorte P2 em Docker aprovado](../Backend/evidencias/P2-recuperacao.md), [recorte P3 em Minikube aprovado](../Backend/evidencias/P3-implantacao.md) e [integração local P1+P2+P3 no Minikube aprovada](../Backend/evidencias/P1-pedidos.md): 5 imagens carregadas, `7/7` pods `1/1 Running`, `2/2` PVCs `Bound` e `kubectl rollout restart deployment/pedidos -n restaurante` preservou a comanda finalizada no PostgreSQL. |
-| Situação | Parcial (validado em integração local P1+P2+P3 no Minikube; aguarda merge das branches P1 na main) |
+| Obtido / evidência | [Recorte P2 em Docker aprovado](../Backend/evidencias/P2-recuperacao.md), [recorte P3 em Minikube aprovado](../Backend/evidencias/P3-implantacao.md), [integração P1](../Backend/evidencias/P1-pedidos.md), [validação K8s P2](../Backend/evidencias/P2-kubernetes.md) e [integração final unificada](../Backend/evidencias/P3-integracao-final.md): `scripts/implantar-minikube.ps1` sobe os 5 serviços (`pedidos:p1`, `cardapio:p3`, `cozinha:p2`, `notificacoes:p2`, `gateway:p3`), `7/7` pods `1/1 Running`, `2/2` PVCs `Bound` e persistência preservada após reinícios controlados. |
+| Situação | Aprovado (implantação completa dos 7 pods reproduzida na base integrada em 2026-12-03) |
 
 ### CT-14: Falhas e reentrega
 
@@ -161,8 +161,8 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | SD02, SD04 |
 | Passos | Interromper broker em ambiente de teste; confirmar lote; restabelecer broker e verificar retomada automática sem retry; repetir com mesmo ID; enviar duplicata e evento de versão anterior. Repetir falha na publicação de pronto após commit e verificar recuperação; entregar um snapshot mais recente antes do anterior, verificar que snapshots incompletos ou que alterem IDs/campos imutáveis não são aplicados; simular timeout HTTP na confirmação, repetir mesmo loteId, confirmar que não reenvia novos itens; verificar 503 de retirada interna após commit e reconciliação; simular resposta perdida de inclusão de item, confirmar que a interface Axios não repete POST automaticamente e reconsulta a comanda; confirmar que respostas REST antigas não sobrescrevem estado após mutação ou troca de sessão. |
 | Esperado | 503 informa commit local/publicação pendente; retry periódico recupera com mesmo eventId; uma entrada lógica, nenhuma regressão, snapshots inválidos rejeitados, nenhuma nova versão em retry, convergência após broker retornar. |
-| Obtido / evidência | [Recuperação operacional P2 aprovada](../Backend/evidencias/P2-recuperacao.md) e recorte P1 validado em `test_amqp_real.py` + `test_publicador_outbox.py` + `qa/garcom-route.spec.ts` (`503` com mesmo `loteId` em `sessionStorage`) em [P1-pedidos.md](../Backend/evidencias/P1-pedidos.md). Cenário integrado de queda do pod `rabbitmq` no Minikube durante operação segue pendente. |
-| Situação | Parcial — recortes isolados P1 e P2 aprovados; queda integrada do broker no Minikube pendente |
+| Obtido / evidência | [Recuperação operacional P2 aprovada](../Backend/evidencias/P2-recuperacao.md), recorte P1 (`test_amqp_real.py` + `test_publicador_outbox.py` + `qa/garcom-route.spec.ts`) e **queda real do pod `rabbitmq` no Minikube aprovada** em [P3-integracao-final.md](../Backend/evidencias/P3-integracao-final.md) (`P2_K8S_INTEGRADO=1 P2_K8S_FALHAS=1 npm run test:integrado`: `1 pass, 0 fail`, `82,67s`, validando `503` + retry autônomo em `pedidos` na confirmação e `503` + drenagem de outbox na `cozinha` na finalização sem nova versão). |
+| Situação | Aprovado (recortes P1/P2 e queda real do pod `rabbitmq` no Minikube aprovados em 2026-12-03) |
 
 ### CT-15: Evidência de mecanismos
 
@@ -172,17 +172,17 @@ Cluster e PVCs configurados, imagens reais, dependências saudáveis, seed com d
 | Rastreia | SD02, SD04 |
 | Passos | Executar fluxo com REST, log da chamada gRPC, eventos publicados/consumidos e Socket.IO WebSocket ativo. |
 | Esperado | Evidências correlacionadas por pedidoId/loteId/eventId; não substituir por mock ou simulação. |
-| Obtido / evidência | Fluxo real executado entre os 7 pods no Minikube (`docs/Backend/evidencias/P1-pedidos.md`) exercitando REST, gRPC, RabbitMQ e Socket.IO sem mocks; logs padrão `INFO` de aplicação de gRPC/AMQP não foram emitidos sem nível `INFO` configurado no logger raiz. |
-| Situação | Parcial (comunicação real executada no cluster; correlação explícita em logs `INFO` pendente) |
+| Obtido / evidência | Fluxo real correlacionado entre os 7 pods no Minikube (`docs/Backend/evidencias/P3-integracao-final.md`) para `pedidoId=e9b5dc80-...`, `loteId=461bb7db-...` e `eventId=2bab04e9-...` cobrindo REST (`gateway`/`pedidos`), gRPC (`pedidos -> cardapio:50051 ValidarProduto`), AMQP (`rabbitmq`/`cozinha`: `pedido.criado` → `pedido.em_preparacao` → `pedido.pronto`) e Socket.IO (`notificacoes`: `socket_emitido`). Nota: loggers `app.*` de `cardapio`/`pedidos` não emitem `INFO` no stdout padrão (evidenciado via chamada gRPC direta + HTTP `201`). |
+| Situação | Aprovado com observação (comunicação real correlacionada nos 4 protocolos sem mocks em 2026-12-03) |
 
 ## Registro de execução
 
 | Campo | Preenchimento |
 |---|---|
-| Commit e data | Branch `feat/p3-infra` (base `d3bd96b`) e integração local `feat/p1-infra` (`3d04806`) + `feat/p1-garcom` (`75e5086` + fix local) · 2026-12-01 |
-| Ambiente Kubernetes e versões | Windows/PowerShell · Docker `29.4.0` / `29.6.2` · Minikube `v1.39.0` (`docker`) · `kubectl` `v1.34.1` · Kubernetes `v1.37.0` |
-| Testes aprovados/reprovados | Escopo P3 aprovado (`test_postgres_real.py` 1/1 no cluster) e integração local P1+P2+P3 aprovada (`services/pedidos` `31/31` pytest com Postgres/RabbitMQ reais, `qa/garcom-route.spec.ts` `4/4` Playwright, roteiro ponta a ponta `CT-01–CT-13` no Minikube aprovado; `CT-14` integrado no cluster e logs `INFO` de `CT-15` pendentes) |
-| Evidências | `docs/Backend/evidencias/P3-implantacao.md`, `docs/Backend/evidencias/P2-recuperacao.md`, `docs/Backend/evidencias/P2-integracao-gateway.md`, `docs/Backend/evidencias/P1-pedidos.md` (sem segredos) |
-| Problemas encontrados e correções | Ajustes pré-deploy P3 (proteção de PVC `rabbitmq-data`/Secret existente, UUIDs estáveis em `preparar-secrets.ps1`, restart pós-rebuild em `implantar-minikube.ps1`, `.gitattributes` LF) e correção P1 em `useAtendimentoGarcom.ts` para preservar erro de mutação após reconsulta `ler()`. |
+| Commit e data | Base integrada `main` (`2120a0f`) + branch `feat/integracao-final` · 2026-12-03 |
+| Ambiente Kubernetes e versões | Windows/PowerShell · Docker `29.4.0` · Minikube `v1.39.0` (`docker`) · `kubectl` `v1.34.1` · Kubernetes `v1.37.0` |
+| Testes aprovados/reprovados | Integração final P1+P2+P3 aprovada no Minikube: `frontend` (`typecheck`/`lint`/`build` 0 erros), `7/7` pods `1/1 Running`, `2/2` PVCs `Bound`, `P2_K8S_INTEGRADO=1 P2_K8S_FALHAS=1 npm run test:integrado` (`1 pass, 0 fail`, `82,67s`), `CT-12` (`10/10` por rota, máx. `57,52 ms`), `CT-15` (correlação REST + gRPC + AMQP + Socket.IO). Somam-se às suítes individuais (`cardapio` 144 pytest, `gateway` 12/12, `pedidos` 31/31, `cozinha`/`notificacoes`, `frontend` Playwright P1/P2/P3). |
+| Evidências | `docs/Backend/evidencias/P3-integracao-final.md`, `docs/Backend/evidencias/P3-implantacao.md`, `docs/Backend/evidencias/P2-kubernetes.md`, `docs/Backend/evidencias/P2-recuperacao.md`, `docs/Backend/evidencias/P2-integracao-gateway.md`, `docs/Backend/evidencias/P1-pedidos.md` (sem segredos) |
+| Problemas encontrados e correções | `scripts/implantar-minikube.ps1` estendido para incluir build/load/restart de `pedidos:p1`; observado cold-start inicial do canal gRPC em `pedidos` (`3,02s` vs default `2,0s`, com chamadas seguintes em `13–14 ms`). |
 
 O teste CT-13 é necessário para sustentar a implantação Kubernetes; entregar apenas manifests não basta. CT-15 exige comunicação observada entre processos reais. Não declarar bônus, disponibilidade ou desempenho sem evidência.

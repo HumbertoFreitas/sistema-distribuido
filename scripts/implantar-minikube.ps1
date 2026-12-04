@@ -4,6 +4,8 @@ param(
     [ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$')]
     [string]$Tag = 'p3',
     [ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$')]
+    [string]$TagP1 = 'p1',
+    [ValidatePattern('^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$')]
     [string]$TagP2 = 'p2'
 )
 
@@ -34,10 +36,10 @@ function Apply-ServiceManifest {
         Write-Warning "Manifest $Name ausente ou placeholder; implantacao integrada permanece parcial."
         return
     }
-    if ($Name -in @('cardapio', 'gateway', 'cozinha', 'notificacoes')) {
+    if ($Name -in @('pedidos', 'cardapio', 'gateway', 'cozinha', 'notificacoes')) {
         # Render the selected tag locally before applying, without modifying the manifest.
-        $baseTag = if ($Name -in @('cozinha', 'notificacoes')) { 'p2' } else { 'p3' }
-        $selectedTag = if ($baseTag -eq 'p2') { $TagP2 } else { $Tag }
+        $baseTag = if ($Name -eq 'pedidos') { 'p1' } elseif ($Name -in @('cozinha', 'notificacoes')) { 'p2' } else { 'p3' }
+        $selectedTag = if ($baseTag -eq 'p1') { $TagP1 } elseif ($baseTag -eq 'p2') { $TagP2 } else { $Tag }
         $manifest = (Get-Content -LiteralPath $path -Raw).Replace(
             "image: restaurante/${Name}:$baseTag", "image: restaurante/${Name}:$selectedTag")
         $manifest | & kubectl apply -f -
@@ -70,8 +72,8 @@ try {
 
     Apply-GeneratedConfigMap 'postgres-bootstrap' (Join-Path $repo 'infra/postgres/bootstrap')
     Apply-GeneratedConfigMap 'rabbitmq-config' (Join-Path $repo 'infra/rabbitmq/rabbitmq.conf')
-    foreach ($name in @('cardapio', 'gateway', 'cozinha', 'notificacoes')) {
-        $selectedTag = if ($name -in @('cozinha', 'notificacoes')) { $TagP2 } else { $Tag }
+    foreach ($name in @('pedidos', 'cardapio', 'gateway', 'cozinha', 'notificacoes')) {
+        $selectedTag = if ($name -eq 'pedidos') { $TagP1 } elseif ($name -in @('cozinha', 'notificacoes')) { $TagP2 } else { $Tag }
         $image = "restaurante/${name}:$selectedTag"
         if (-not $SemBuild) {
             Invoke-Native docker @('build', '-f', "services/$name/Dockerfile", '-t', $image, '.')
