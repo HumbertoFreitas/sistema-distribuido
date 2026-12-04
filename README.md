@@ -2,11 +2,11 @@
 
 Universidade Federal do Ceará · Campus de Crateús · Ciência da Computação · Sistemas Distribuídos (2026.2) · Prof. Anderson Almada.
 
-Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P1 — Mesas, Pedidos e Dados: Railton Araújo Mororó.** **P2 — Cozinha e Notificações: Humberto.** P3 ainda aguarda atribuição nominal.
+Equipe identificada nos documentos: Cainã Farias da Silva, Humberto e Railton Araújo Mororó. **P1 — Mesas, Pedidos e Dados: Railton Araújo Mororó.** **P2 — Cozinha e Notificações: Humberto.** **P3 — Cardápio, Gateway, Infraestrutura Kubernetes e Integração: Cainã Farias da Silva.**
 
-**Estado:** [Pedidos](services/pedidos/README.md) e [painel React do Garçom](frontend/src/features/garcom/README.md) implementados, com [evidência P1 ponta a ponta no Minikube](docs/Backend/evidencias/P1-pedidos.md). As entregas P1 e P3 (Cardápio, Gateway, base autenticada, gerência e infraestrutura) já foram incorporadas à `main`. [Cozinha](services/cozinha/README.md), [Notificações](services/notificacoes/README.md) e [painel React da Cozinha](frontend/src/features/cozinha/README.md) têm [integração pelo Gateway](docs/Backend/evidencias/P2-integracao-gateway.md) e [validação P2 no Minikube](docs/Backend/evidencias/P2-kubernetes.md), incluindo alertas e persistência após reinícios. Esta branch reúne as entregas da `main` e o incremento Kubernetes P2, preservando código e evidências dos dois responsáveis.
+**Estado:** As entregas de **P1** ([Pedidos](services/pedidos/README.md) e [painel do Garçom](frontend/src/features/garcom/README.md)), **P2** ([Cozinha](services/cozinha/README.md), [Notificações](services/notificacoes/README.md) e [painel da Cozinha](frontend/src/features/cozinha/README.md)) e **P3** (Cardápio, Gateway, base autenticada, painel do Gerente e infraestrutura Kubernetes) foram integradas na `main` e validadas em conjunto no Minikube ([evidência integrada final](docs/Backend/evidencias/P3-integracao-final.md)): **7/7 pods `1/1 Running`**, **2/2 PVCs `Bound`**, ensaio integrado com queda real de RabbitMQ (`CT-14`) aprovado, medições `CT-12` (`<= 57,52 ms`, limite `2000 ms`) e correlação `CT-15` (REST + gRPC + AMQP + Socket.IO).
 
-Permanecem pendentes o `CT-14` integrado no cluster, a ratificação Q2–Q5 e o aceite completo do conjunto. A atualização Git não representa nova execução dos testes de integração.
+Permanecem registradas como limitações conhecidas o cold-start inicial do canal gRPC em `pedidos` (`~3,02s` vs default `2.0s`), o ambiente local de 1 réplica por serviço e o aceite/ratificação humana final pela equipe.
 
 ## Organização
 
@@ -103,9 +103,7 @@ O comando permite executar este script apenas no processo aberto, sem alterar a 
 
 Banco PostgreSQL, RabbitMQ, Docker, kubectl e Minikube são infraestrutura de execução a preparar conforme o guia Kubernetes. Esta instalação de dependências não inicia serviços nem cria cluster, usuários, credenciais, tabelas ou dados. A SPA monta login, atendimento do garçom, gerência e cozinha. Os cinco serviços possuem implementação; os CT-01–15 completos e o aceite dependem da validação conjunta do estado atual em Kubernetes.
 
-Cozinha e Notificações têm Dockerfiles executáveis, imagens construídas/testadas localmente e manifests próprios; instruções nos READMEs dos serviços. Dockerfiles dos demais serviços ainda são preparações comentadas.
-
-`k8s/cozinha.yaml` e `k8s/notificacoes.yaml` contêm Deployments/Services. Namespace, ConfigMap, PostgreSQL, RabbitMQ e manifests dos outros serviços continuam preparações; `secret.example.yaml` lista chaves sem valores. `infra/postgres/bootstrap/01-bancos.sql`, `infra/rabbitmq/rabbitmq.conf` e `scripts/preparar-secrets.ps1` também são comentados. A API do contexto minikube estava indisponível no dry-run; nenhum recurso foi aplicado. Testes P2 usaram bancos/broker descartáveis, sem alterar dados de demonstração.
+Todos os cinco serviços (`pedidos`, `cardapio`, `cozinha`, `notificacoes`, `gateway`) e os componentes de infraestrutura (`postgres`, `rabbitmq`, `namespace`, `configmap`, `secret.example`) possuem Dockerfiles e manifests Kubernetes executáveis em `services/*/Dockerfile` e `k8s/*.yaml`, além de bootstrap SQL/RabbitMQ em `infra/` e scripts em `scripts/`.
 
 Verificação desta preparação: o script acima concluiu a reinstalação dos três projetos npm e a instalação/verificação dos três ambientes Python. TypeScript, build e lint do frontend passaram. Imports e inicialização local dos plugins Fastify/Socket.IO, bcrypt e bibliotecas Python foram conferidos; o proto canônico foi compilado para um descritor temporário. Nenhuma dessas verificações estabelece comunicação com PostgreSQL/RabbitMQ ou comprova integração distribuída/Kubernetes. Reprodução em Linux/contêiner ainda não verificada.
 
@@ -134,7 +132,7 @@ Ambiente validado: Windows/PowerShell, Docker **29.4.0**, Minikube **v1.39.0** (
 
 Evidências reais de build, rollout, isolamento PostgreSQL, persistência pós-restart, REST e gRPC estão em [docs/Backend/evidencias/P3-implantacao.md](docs/Backend/evidencias/P3-implantacao.md).
 
-A implantação agora constrói/carrega também Cozinha e Notificações (`-TagP2 p2`, padrão), além de Cardápio/Gateway (`-Tag p3`). [Validação P2 no cluster e acesso ao painel](docs/Backend/evidencias/P2-kubernetes.md): seis pods Ready, dois PVCs Bound, preparo/alertas e snapshot preservado após restart de Cozinha/PostgreSQL. Para Socket.IO local, manter também `kubectl --context=minikube -n restaurante port-forward svc/notificacoes 3001:3001` em outro terminal. Logins/senhas são os configurados privadamente no ambiente, sem senha pública/padrão.
+A implantação completa via `scripts/implantar-minikube.ps1` constrói, carrega no Minikube e aplica todos os **5 serviços** (`-TagP1 p1`, `-TagP2 p2`, `-Tag p3`), além de PostgreSQL e RabbitMQ — resultando em **7 pods Ready** e **2 PVCs Bound**. Evidências integradas em [docs/Backend/evidencias/P3-integracao-final.md](docs/Backend/evidencias/P3-integracao-final.md) e [docs/Backend/evidencias/P2-kubernetes.md](docs/Backend/evidencias/P2-kubernetes.md). Para Socket.IO local, manter também `kubectl --context=minikube -n restaurante port-forward svc/notificacoes 3001:3001` em outro terminal. Logins/senhas são os configurados privadamente no ambiente, sem senha pública/padrão.
 
 ## Orientação para agentes de desenvolvimento
 
