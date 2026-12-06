@@ -20,3 +20,8 @@ export function formatHora(iso: string): string {
 }
 export function formatMesaNumero(numero: number): string { return `Mesa ${String(numero).padStart(2, "0")}`; }
 export function formatShortId(uuid: string): string { return `#${uuid.slice(0, 8)}`; }
+export function formatShortUuid(id: string): string {
+  if (!/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(id)) return formatShortId(id);
+  const clean = id.replace(/-/g, "");
+  return `#${clean.slice(0, 4)}…${clean.slice(-4)}`;
+}

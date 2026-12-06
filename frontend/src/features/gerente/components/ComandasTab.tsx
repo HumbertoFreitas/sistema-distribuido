@@ -5,7 +5,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogTitle } from "@/shared/components/ui/dialog";
 import type { ItemPedido, Pedido, StatusLotePedido } from "@/shared/types/domain";
 import { isApiError } from "@/shared/types/api";
-import { formatCentavos, formatHora, formatMesaNumero, formatShortId } from "@/shared/lib/format";
+import { formatCentavos, formatHora, formatMesaNumero, formatShortUuid } from "@/shared/lib/format";
 import { deveReconciliarMutacao, calcularResumoComandas, getMotivosBloqueioEncerramento, isComandaElegivelEncerramento, ordenarComandas } from "../model/gerenteDomain";
 import { encerrarPedido, getPedido } from "../services/gerenteApi";
 
@@ -69,7 +69,7 @@ export function ComandasTab({ pedidos, onChanged, onRefresh, onMutationStateChan
         <tbody>{ordenarComandas(pedidos).map(pedido => {
           const finalizada = pedido.status === "finalizado";
           const elegivel = isComandaElegivelEncerramento(pedido);
-          return <tr key={pedido.id} className="border-b last:border-0"><td className="p-4 font-medium whitespace-nowrap">{formatMesaNumero(pedido.mesaNumero)}</td><td className="p-4" title={pedido.garcomId}>{formatShortId(pedido.garcomId)}</td><td className="p-4 tabular-nums">{formatHora(pedido.criadoEm)}</td>
+          return <tr key={pedido.id} className="border-b last:border-0"><td className="p-4 font-medium whitespace-nowrap">{formatMesaNumero(pedido.mesaNumero)}</td><td className="p-4" title={pedido.garcomId}>{formatShortUuid(pedido.garcomId)}</td><td className="p-4 tabular-nums">{formatHora(pedido.criadoEm)}</td>
             <td className="p-4"><Badge variant="secondary" className={finalizada ? "" : elegivel ? "bg-success-subtle text-success" : "bg-info-subtle text-info"}>{finalizada ? "Finalizada" : elegivel ? "Tudo entregue" : "Em atendimento"}</Badge></td><td className="p-4 text-right whitespace-nowrap tabular-nums">{formatCentavos(pedido.totalCentavos)}</td><td className="p-4"><Button variant="outline" onClick={() => void open(pedido)}>Ver comanda</Button></td></tr>;
         })}</tbody>
       </table></div>}
@@ -77,7 +77,7 @@ export function ComandasTab({ pedidos, onChanged, onRefresh, onMutationStateChan
     </div>
     <Dialog open={modal !== null} onOpenChange={value => { if (!value) close(); }}><DialogContent className="max-h-[85dvh] overflow-y-auto sm:max-w-lg" showCloseButton={!pending}>
       <DialogTitle>{modal === "blocked" ? "Ainda há pendências" : modal === "confirm" ? "Encerrar comanda?" : `Comanda · ${formatMesaNumero(selected?.mesaNumero ?? 0)}`}</DialogTitle>
-      <DialogDescription>{modal === "detail" && selected ? `Responsável ${formatShortId(selected.garcomId)} · Abertura ${formatHora(selected.criadoEm)}` : modal === "confirm" && selected ? `${formatMesaNumero(selected.mesaNumero)} · ${formatCentavos(selected.totalCentavos)}. Ao encerrar, a mesa será liberada.` : "O encerramento exige que todos os itens tenham sido enviados e todos os lotes estejam entregues ou cancelados."}</DialogDescription>
+      <DialogDescription>{modal === "detail" && selected ? `Responsável ${formatShortUuid(selected.garcomId)} · Abertura ${formatHora(selected.criadoEm)}` : modal === "confirm" && selected ? `${formatMesaNumero(selected.mesaNumero)} · ${formatCentavos(selected.totalCentavos)}. Ao encerrar, a mesa será liberada.` : "O encerramento exige que todos os itens tenham sido enviados e todos os lotes estejam entregues ou cancelados."}</DialogDescription>
       {loading && <p role="status">Carregando comanda…</p>}
       {error && <Alert variant="destructive">{error}</Alert>}
       {selected && modal === "detail" && !loading && <div className="space-y-5">

@@ -116,25 +116,35 @@ test("401 atrasado da sessão anterior não derruba relogin mesmo com token idê
   const fixedJwt = token();
   let releasePending!: () => void;
   const pendingGate = new Promise<void>(resolve => { releasePending = resolve; });
+  let markIntercepted!: () => void;
+  const intercepted = new Promise<void>(resolve => { markIntercepted = resolve; });
   await page.route("**/api/auth/login", route => route.fulfill({ json: { token: fixedJwt, usuario } }));
-  await page.route("**/api/mesas", async route => {
-    await pendingGate;
-    await route.fulfill({ status: 401, json: { error: { code: "UNAUTHORIZED", message: "Sessão anterior expirada" } } });
-  });
+  await page.route("**/api/produtos", route => route.fulfill({ json: [] }));
+  await page.route("**/api/mesas", route => route.fulfill({ json: [] }));
   await page.goto("/login");
   await fillLogin(page);
   await expect(page).toHaveURL(/\/garcom$/);
+  await expect(page.getByText("Nenhuma mesa ativa cadastrada.")).toBeVisible();
+  let requests = 0;
+  await page.route("**/api/mesas", async route => {
+    if (++requests > 1) return route.fulfill({ json: [] });
+    markIntercepted();
+    await pendingGate;
+    await route.fulfill({ status: 401, json: { error: { code: "UNAUTHORIZED", message: "Sessão anterior expirada" } } });
+  });
   const staleCall = page.evaluate(async () => {
     const moduleUrl = "/src/shared/services/api.ts";
     const { api } = (await import(/* @vite-ignore */ moduleUrl)) as typeof import("@/shared/services/api");
-    try { await api("/api/mesas"); } catch { /* Esperado 401 da requisição antiga. */ }
+    try { await api("/api/mesas"); return null; } catch (error) { return (error as { status: number }).status; }
   });
+  await intercepted;
   await page.getByRole("button", { name: "Sair" }).click();
   await expect(page).toHaveURL(/\/login$/);
   await fillLogin(page);
   await expect(page).toHaveURL(/\/garcom$/);
+  await expect(page.getByText("Nenhuma mesa ativa cadastrada.")).toBeVisible();
   releasePending();
-  await staleCall;
+  expect(await staleCall).toBe(401);
   await expect(page).toHaveURL(/\/garcom$/);
   expect(await page.evaluate(() => sessionStorage.getItem("sabor-arte.session"))).not.toBeNull();
 });
