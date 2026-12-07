@@ -24,7 +24,6 @@ Permanecem registradas como limitações conhecidas o cold-start inicial do cana
 | [10 — Testes](docs/Requisitos/10-testes.md) | Roteiro de verificação, sem resultados inventados |
 | [11 — Rastreabilidade](docs/Requisitos/11-rastreabilidade.md) | Requisito → caso de uso → serviço → contrato → teste |
 | [12 — Riscos](docs/Requisitos/12-riscos.md) | Riscos, mitigação e responsáveis |
-| [13 — Status](docs/Requisitos/13-status.md) | Divisão de trabalho, entregáveis e pendências |
 | [Contrato de API](docs/API/Contrato_API.md) | REST, gRPC, eventos e Socket.IO |
 | [Stack de interface](docs/Backend/Definicao_e_Justificativa_da_Stack_de_Interface.md) | React, Vite, React Router, Tailwind, shadcn/Base UI, Axios e padrões comuns |
 | [Backend](docs/Backend/) | MER textual, regras no código e implantação |
@@ -38,7 +37,7 @@ Permanecem registradas como limitações conhecidas o cold-start inicial do cana
 - **F4:** `02.06 - Atividade Prática 01 - Modelagem de Sistemas.pdf`, p. 1–5 — RF01–RF17, RNF01–RNF04, RN01–RN10 e cenário.
 - **Modelo editorial:** `docs.rar`, documentação de outro sistema. Foram reaproveitados a organização, as tabelas de requisitos, Gherkin, casos textuais, ADRs, testes e rastreabilidade; não foram reaproveitados requisitos, tecnologias, evidências ou dados daquele projeto.
 
-As regras e requisitos numerados de F4 são preservados. Decisões técnicas adicionais constituem a baseline proposta nos ADRs, com ratificação única pela equipe. Consulte a [coordenação](docs/Agentes/00-coordenacao.md) para os acordos. Não há cronograma.
+As regras e requisitos numerados de F4 são preservados. Decisões técnicas adicionais constituem a baseline proposta nos ADRs, com ratificação única pela equipe.
 
 ## Stack de frontend e execução
 Uma SPA React + TypeScript + Vite, React Router declarativo (`react-router`), Tailwind CSS, shadcn/ui com Base UI, Lucide React, Axios, Socket.IO Client e Context API. P3 mantém a base compartilhada e o lockfile; P1/P2 implementam telas dos seus domínios. A entrega prevista usa `frontend/dist` compilado na imagem do Gateway, sem Deployment de frontend. Consulte o [guia Kubernetes](docs/Backend/Implantacao_Kubernetes.md), o contrato §7.3 e o [README do frontend](frontend/README.md).
@@ -58,22 +57,22 @@ frontend/                  # Projeto npm único; configurações e lockfile
     shared/                # Código transversal; não importa features
       components/          # Componentes próprios compartilhados, PascalCase
         ui/                # Primitivas geradas pelo shadcn/Base UI
-      contexts/            # Sessão a implementar
-      routes/              # Proteção de rotas a implementar
+      contexts/            # Sessão autenticada (AuthContext)
+      routes/              # Proteção de rotas por perfil (ProtectedRoute)
       layouts/
       hooks/
       lib/
       styles/              # Tema e estilos globais
       types/               # DTOs compartilhados
-      services/            # Clientes HTTP/config/socket a implementar
+      services/            # Clientes HTTP, /config.json e Socket.IO
 services/
   pedidos/                 # Python/FastAPI, gRPC cliente, AMQP — P1
   cardapio/                # Python/FastAPI, gRPC servidor — P3
   cozinha/                 # Python/FastAPI, AMQP — P2
   gateway/                 # Node/TypeScript/Fastify — P3
   notificacoes/            # Node/TypeScript/Fastify, Socket.IO, AMQP — P2
-infra/postgres/bootstrap/  # Bootstrap privado a implementar
-k8s/                       # Manifests a implementar
+infra/postgres/bootstrap/  # Bootstrap SQL de bancos e roles (01-bancos.sql)
+k8s/                       # Manifests Kubernetes (namespace, configmap, serviços, postgres, rabbitmq)
 scripts/                   # Instalação das dependências
 tests/integration/         # Aceite integrado a implementar
 tests/e2e/                 # Fluxos de navegador a implementar
@@ -125,15 +124,47 @@ Ambiente validado: Windows/PowerShell, Docker **29.4.0**, Minikube **v1.39.0** (
    powershell -NoProfile -ExecutionPolicy Bypass -File scripts/implantar-minikube.ps1
    ```
    *(Observação: `k8s/postgres.yaml` e `k8s/rabbitmq.yaml` dependem dos ConfigMaps `postgres-bootstrap` e `rabbitmq-config`, criados automaticamente por `scripts/implantar-minikube.ps1` a partir de `infra/`.)*
-4. Expor o Gateway localmente:
+4. Expor o Gateway (SPA + REST) e o serviço de Notificações (Socket.IO) localmente em **dois terminais separados**:
    ```powershell
+   # Terminal 1 — Gateway (acessar no navegador em http://localhost:8080)
    kubectl port-forward svc/gateway 8080:8080 -n restaurante
    ```
+   ```powershell
+   # Terminal 2 — Notificações (obrigatório para alertas Socket.IO no painel do Garçom)
+   kubectl --context=minikube -n restaurante port-forward svc/notificacoes 3001:3001
+   ```
+   *(Acesse exatamente por `http://localhost:8080`, e não `127.0.0.1:8080`, por causa da validação de `Origin` no Socket.IO.)*
+
+### Verificação e visualização em tempo real
+
+- Conferir nós, pods (`7/7 Running`), services e PVCs (`2/2 Bound`):
+  ```powershell
+  kubectl get nodes,pods,svc,pvc -n restaurante
+  ```
+- Abrir o painel visual do Kubernetes no navegador:
+  ```powershell
+  minikube dashboard
+  ```
+  *(O Dashboard abre no namespace `default` por padrão; selecione o namespace **`restaurante`** no seletor do canto superior esquerdo para ver os pods, deployments, services e PVCs da aplicação.)*
+- Acompanhar logs dos microsserviços em tempo real:
+  ```powershell
+  kubectl logs -n restaurante deploy/cozinha -f
+  kubectl logs -n restaurante deploy/notificacoes -f
+  kubectl logs -n restaurante deploy/gateway -f
+  ```
+
+### Ensaio integrado automatizado no Minikube (`CT-01–CT-14`)
+
+Pré-requisitos: contexto `kubectl` em `minikube`, **7/7 pods `Ready`**, **2/2 PVCs `Bound`**, os dois `port-forward` (`8080` e `3001`) ativos, `.secrets/acessos-minikube.json` sincronizado com o Secret do cluster (gerente, cozinha e 2 garçons) e ao menos 1 produto ativo e disponível no cardápio.
+
+Em `services/notificacoes/`:
+```powershell
+cd services/notificacoes
+$env:P2_K8S_INTEGRADO = '1'
+$env:P2_K8S_FALHAS = '1'
+npm.cmd run test:integrado
+```
 
 Evidências reais de build, rollout, isolamento PostgreSQL, persistência pós-restart, REST e gRPC estão em [docs/Backend/evidencias/P3-implantacao.md](docs/Backend/evidencias/P3-implantacao.md).
 
-A implantação completa via `scripts/implantar-minikube.ps1` constrói, carrega no Minikube e aplica todos os **5 serviços** (`-TagP1 p1`, `-TagP2 p2`, `-Tag p3`), além de PostgreSQL e RabbitMQ — resultando em **7 pods Ready** e **2 PVCs Bound**. Evidências integradas em [docs/Backend/evidencias/P3-integracao-final.md](docs/Backend/evidencias/P3-integracao-final.md) e [docs/Backend/evidencias/P2-kubernetes.md](docs/Backend/evidencias/P2-kubernetes.md). Para Socket.IO local, manter também `kubectl --context=minikube -n restaurante port-forward svc/notificacoes 3001:3001` em outro terminal. Logins/senhas são os configurados privadamente no ambiente, sem senha pública/padrão.
-
-## Orientação para agentes de desenvolvimento
-
-Leia [AgentsGuiaInicial.md](AgentsGuiaInicial.md) e o [guia de coordenação](docs/Agentes/00-coordenacao.md). Os perfis P1/P2/P3 estão em `docs/Agentes/`. As instruções complementam a especificação; não confirmam ADRs pendentes nem evidências de implementação.
+A implantação completa via `scripts/implantar-minikube.ps1` constrói, carrega no Minikube e aplica todos os **5 serviços** (`-TagP1 p1`, `-TagP2 p2`, `-Tag p3`), além de PostgreSQL e RabbitMQ — resultando em **7 pods Ready** e **2 PVCs Bound**. Evidências integradas em [docs/Backend/evidencias/P3-integracao-final.md](docs/Backend/evidencias/P3-integracao-final.md) e [docs/Backend/evidencias/P2-kubernetes.md](docs/Backend/evidencias/P2-kubernetes.md). Logins/senhas são os configurados privadamente no ambiente, sem senha pública/padrão.
